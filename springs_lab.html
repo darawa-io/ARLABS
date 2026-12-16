@@ -146,6 +146,15 @@ body.gbig #rightCol{z-index:40}
 .tb{width:100%;border-collapse:collapse;font-family:'Space Mono',monospace;font-size:9.5px;margin-top:6px}
 .tb th{color:var(--amber);font-weight:700;text-align:right;padding:2px 3px;border-bottom:1px solid var(--border)}
 .tb td{text-align:right;padding:2px 3px;color:var(--text)}
+#v2cwrap{position:relative;height:190px}
+#v2canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+#v2side{display:none}
+#v2-grad{display:none}#view2d.big #v2-grad{display:inline-block}
+#view2d.big #v2body{display:flex;flex:1;min-height:0;gap:14px}
+#view2d.big #v2cwrap{flex:1;height:auto}
+#view2d.big #v2side{display:block;width:250px;overflow-y:auto}
+#view2d.big #v2head{font-size:11px;margin-bottom:10px}
+#view2d.big{padding:18px}
 </style>
 </head>
 <body>
@@ -159,18 +168,15 @@ body.gbig #rightCol{z-index:40}
   <button class="tab-btn" data-mod="quiz">5 · SELF-TEST</button>
 </div>
 <div id="rightCol">
-  <div id="hud" class="panel"><h2>Readings</h2>
-    
-    <div class="hdiv"></div><div id="hudBody"></div>
-  </div>
-  <div id="view2d" class="panel show"><div id="v2head"><span id="v2t"></span></div><canvas id="v2canvas"></canvas></div>
+  <div id="view2d" class="panel show"><div id="v2head"><span id="v2t"></span><span id="v2btns"><button class="v2b" id="v2-grad">&#x2220; Gradient tool</button><button class="v2b" id="v2-expand">&#x2922; Expand</button><button class="v2b" id="v2-restore">&#x2921; Restore</button></span></div><div id="v2body"><div id="v2cwrap"><canvas id="v2canvas"></canvas></div><div id="v2side"></div></div></div>
+  <div id="hud" class="panel"><h2>Readings</h2><div class="hdiv"></div><div id="hudBody"></div></div>
 </div>
 <div id="quiz"><div id="quiz-box"></div></div>
 <div id="infoPanel" class="panel"><h2>Concept</h2><div id="info"></div></div>
 <div id="chal"><div id="chal-bar"><div id="chal-head"><span>Apply Hooke's law</span><span id="chal-score"></span></div><div id="chal-prompt"></div><div id="chal-row"><label for="chal-in">Answer</label><input class="chal-input" id="chal-in" type="number" step="any" inputmode="decimal"><span id="chal-unit"></span><button class="btn green" id="chal-ok">Check</button></div><div id="chal-result"></div></div></div>
 <div id="controls"><div id="ctrlbody"></div></div>
-<div id="viewBar"><button id="viewBtn" class="btn">⬒ TOP</button><button id="pauseBtn" class="btn">⏸ PAUSE</button></div>
-<div id="hint">drag: rotate view · space: pause · scroll / pinch: zoom</div>
+<div id="viewBar"><button id="viewBtn" class="btn">⬒ TOP</button></div>
+<div id="hint">drag: rotate view · scroll / pinch: zoom</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 'use strict';
@@ -217,12 +223,29 @@ const mys=new THREE.Mesh(new THREE.BoxGeometry(.8,.6,.8),new THREE.MeshStandardM
 const arr=(c)=>new THREE.ArrowHelper(V3(0,-1,0),V3(),1,c,.25,.15),aW=arr(0xffc857),aS=arr(0xb57aff),aD=arr(0xffc857);scene.add(aW,aS,aD);
 /* deformation objects */
 const plate=bx(2.4,.2,2.4,metal,0,-4.7,0,gDef),platen=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.14,28),metal);gDef.add(platen);
-const handle=bx(.9,.3,.5,metal,0,0,0,gDef),clamp3=bx(.5,1.6,1.2,metal,-3.25,0,0,gDef);
-const beam=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.MeshStandardMaterial({color:0x5bc8ff,metalness:.3,roughness:.4}));gDef.add(beam);
-function setBeam(d){const pts=[];for(let i=0;i<=30;i++){const s=i/30;pts.push(V3(-3+6*s,-d*(3*s*s-s*s*s)/2,0))}beam.geometry.dispose();beam.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.2,4)}
-const twG=new THREE.Group(),segs=[];gDef.add(twG);
-for(let i=0;i<24;i++){const g=new THREE.Group();g.position.set(-3+.25*(i+.5),0,0);g.add(new THREE.Mesh(new THREE.BoxGeometry(.25,.5,.5),new THREE.MeshStandardMaterial({color:0x5bc8ff,metalness:.3,roughness:.4})));const s=new THREE.Mesh(new THREE.BoxGeometry(.26,.07,.18),new THREE.MeshBasicMaterial({color:0xffc857}));s.position.y=.27;g.add(s);twG.add(g);segs.push(g)}
-const tipBar=bx(.12,1.6,.12,metal,3.15,0,0,gDef);
+const handle=bx(.9,.3,.5,metal,0,0,0,gDef),wall=bx(.3,1.9,1.9,metal,-3.15,0,0,gDef);
+const sup1=bx(.5,.7,1.4,metal,-3,-.65,0,gDef),sup2=bx(.5,.7,1.4,metal,3,-.65,0,gDef),roller=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,1.1,16),metal);roller.rotation.x=Math.PI/2;gDef.add(roller);
+/* hollow cylindrical pipe, supported at both ends, loaded in the middle */
+const PN=48,PM=24,pV=(i,j,o)=>(i*PM+j)+o*(PN+1)*PM;
+const pipeG=new THREE.BufferGeometry();pipeG.setAttribute('position',new THREE.BufferAttribute(new Float32Array((PN+1)*PM*2*3),3));
+{const idx=[];for(let i=0;i<PN;i++)for(let j=0;j<PM;j++){const j2=(j+1)%PM;for(const o of[0,1]){const a=pV(i,j,o),b=pV(i,j2,o),c=pV(i+1,j,o),d=pV(i+1,j2,o);idx.push(a,c,b,b,c,d)}}
+ for(const i of[0,PN])for(let j=0;j<PM;j++){const j2=(j+1)%PM,a=pV(i,j,0),b=pV(i,j2,0),c=pV(i,j,1),d=pV(i,j2,1);idx.push(a,c,b,b,c,d)}pipeG.setIndex(idx)}
+const pipe=new THREE.Mesh(pipeG,new THREE.MeshStandardMaterial({color:0x7fb8e8,metalness:.5,roughness:.35,side:THREE.DoubleSide}));gDef.add(pipe);
+function setPipe(d){const P=pipeG.attributes.position,L=3.3;
+ for(let i=0;i<=PN;i++){const u=i/PN-.5,x=2*L*u,y=-d*Math.cos(Math.PI*u),al=Math.atan(d*Math.PI*Math.sin(Math.PI*u)/(2*L)),ca=Math.cos(al),sa=Math.sin(al);
+  for(let j=0;j<PM;j++){const t=j/PM*6.2832,cc=Math.cos(t),ss=Math.sin(t);for(let o=0;o<2;o++){const r=o?.22:.3;P.setXYZ(pV(i,j,o),x-r*cc*sa,y+r*cc*ca,r*ss)}}}
+ P.needsUpdate=true;pipeG.computeVertexNormals();pipeG.computeBoundingSphere()}
+/* hollow square tube, clamped at one end, twisted at the other */
+const TN=48,CS=[[1,1],[-1,1],[-1,-1],[1,-1]],tG=new THREE.BufferGeometry();tG.setAttribute('position',new THREE.BufferAttribute(new Float32Array((TN+1)*8*3),3));
+{const idx=[];for(let i=0;i<TN;i++)for(let k=0;k<4;k++){const k2=(k+1)%4;for(const o of[0,4]){const a=i*8+o+k,b=i*8+o+k2,c=(i+1)*8+o+k,d=(i+1)*8+o+k2;idx.push(a,c,b,b,c,d)}}
+ for(const i of[0,TN])for(let k=0;k<4;k++){const k2=(k+1)%4;idx.push(i*8+k,i*8+4+k,i*8+k2,i*8+k2,i*8+4+k,i*8+4+k2)}tG.setIndex(idx)}
+const sqTube=new THREE.Mesh(tG,new THREE.MeshStandardMaterial({color:0x5bc8ff,metalness:.45,roughness:.35,side:THREE.DoubleSide,flatShading:true}));gDef.add(sqTube);
+const edges=[0,1,2,3].map(()=>{const l=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:0xffc857}));l.geometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array((TN+1)*3),3));gDef.add(l);return l});
+function setTube(th){const P=tG.attributes.position;
+ for(let i=0;i<=TN;i++){const x=-3+6*i/TN,a=th*i/TN,cs=Math.cos(a),sn=Math.sin(a);for(let k=0;k<4;k++)for(let o=0;o<2;o++){const r=o?.27:.38,y=CS[k][0]*r,z=CS[k][1]*r;P.setXYZ(i*8+o*4+k,x,y*cs-z*sn,y*sn+z*cs)}}
+ P.needsUpdate=true;tG.computeBoundingSphere();
+ edges.forEach((l,k)=>{const E=l.geometry.attributes.position;for(let i=0;i<=TN;i++){const a=th*i/TN,y=CS[k][0]*.38,z=CS[k][1]*.38;E.setXYZ(i,-3+6*i/TN,y*Math.cos(a)-z*Math.sin(a),y*Math.sin(a)+z*Math.cos(a))}E.needsUpdate=true;l.geometry.computeBoundingSphere()})}
+const tipBar=bx(.14,2,.14,metal,3.15,0,0,gDef);
 
 /* ---------- springs + model ---------- */
 const SP={soft:{n:'Soft',k:25,Fl:6,Fm:9},med:{n:'Medium',k:40,Fl:10,Fm:14},stiff:{n:'Stiff',k:80,Fl:16,Fm:20}};
@@ -239,7 +262,7 @@ const spSeg=()=>['soft','med','stiff'].map(k=>seg('sp',k,SP[k].n,S.sp===k)).join
 const SEP='<span class="sep"></span>';
 const M={
 def:{title:'DEFORMATION OF SOLIDS',
- info:'<h3>Forces on solids</h3><p>Forces can change the <b>size and shape</b> of an object: it is <b>deformed</b>.</p><p>● <b>Tensile</b> forces stretch<br>● <b>Compressive</b> forces squeeze<br>● <b>Bending</b> forces bend<br>● <b>Torsional</b> forces twist</p><p>Pick a type and raise the force. An <b>elastic</b> object springs back when you press <span class="step-tag">Release</span>… unless the force went too far: push past about 80 % and it stays <b>permanently deformed</b>.</p>',
+ info:'<h3>Forces on solids</h3><p>Forces can change the <b>size and shape</b> of an object: it is <b>deformed</b>.</p><p>● <b>Tensile</b> forces stretch<br>● <b>Compressive</b> forces squeeze<br>● <b>Bending</b> forces bend<br>● <b>Torsional</b> forces twist</p><p>Pick a type and raise the force. <b>Bend</b>: a steel pipe, supported at both ends, is pushed in the middle. <b>Twist</b>: a square tube is clamped at one end and turned at the other. Both are <b>elastic</b>: press <span class="step-tag">Release</span> and they spring back.</p><p>The spring is elastic too, <b>unless</b> the force goes past about 80 %: then it stays <b>permanently deformed</b>.</p>',
  ctrl:()=>['stretch','compress','bend','twist'].map(m=>seg('dm',m,{stretch:'Stretch',compress:'Compress',bend:'Bend',twist:'Twist'}[m],S.dm===m)).join('')+SEP+sl('am','Force',0,100,1,'%')+'<button class="btn amber" data-a="rel">Release</button><button class="btn" data-a="newobj">↺ New object</button>'},
 hooke:{title:'LOAD–EXTENSION GRAPH',
  info:'<h3>Hooke\'s law</h3><p><b>Load</b> = the force (weight) on the spring. <b>Extension</b> <i>x</i> = new length − original length.</p><p>Up to the <b>limit of proportionality</b> the extension is proportional to the load: <b>F = −kx</b>. The minus sign shows the spring\'s force acts <b>opposite</b> to the extension.</p><p><b>Spring constant</b> <i>k = F / x</i> (N/m) measures stiffness. It is the <b>gradient</b> of the straight part of the graph.</p><p>Raise the load past the limit: the graph <b>curves</b> and the spring does not return to its length when unloaded.</p>',
@@ -265,17 +288,18 @@ function springUpd(dt){const P=SP[S.sp];if(S.F>S.maxF)S.maxF=S.F;
  const len=.4+S.F*.13,vis=S.F>.05&&!hf;
  aW.visible=vis&&SHOW.W;aS.visible=vis&&SHOW.S;
  [aW,aS].forEach((a,i)=>{a.position.set(.75,yb-.55,0);a.setDirection(V3(0,i?1:-1,0));a.setLength(len,.25,.15)})}
-function defUpd(){const am=S.am/100;S.dmax=Math.max(S.dmax,am);S.dset=Math.max(0,(S.dmax-.8)*.8);const e=Math.max(am,S.dset),m=S.dm,k=m+e.toFixed(3),ln=.4+am*1.8;let ap=null,ad=V3(0,-1,0);
+function defUpd(){const am=S.am/100,m=S.dm;S.dmax=Math.max(S.dmax,am);S.dset=m==='stretch'||m==='compress'?Math.max(0,(S.dmax-.8)*.8):0;const e=Math.max(am,S.dset),k=m+e.toFixed(3),ln=.4+am*1.8;let ap=null,ad=V3(0,-1,0);
  if(m==='stretch'){const yb=YT-(3+e*4.5);if(k!==lastGeo){lastGeo=k;setSpring(YT,yb,.38)}handle.position.y=yb-.15;ap=V3(0,yb-.3,0)}
  else if(m==='compress'){const yt=-4.6+6*(1-.65*e);if(k!==lastGeo){lastGeo=k;setSpring(-4.6,yt,.45)}platen.position.y=yt+.07;ap=V3(0,yt+.14+ln,0)}
- else if(m==='bend'){if(k!==lastGeo){lastGeo=k;setBeam(e*2.3)}ap=V3(3,-e*2.3+ln,0)}
- else{const th=e*2.2;segs.forEach((g,i)=>g.rotation.x=th*(i+1)/24);tipBar.rotation.x=th;ad=V3(0,-Math.sin(th),Math.cos(th));ap=V3(3.15,.8*Math.cos(th),.8*Math.sin(th)).sub(ad.clone().multiplyScalar(ln))}
+ else if(m==='bend'){const d=e*1.6;if(k!==lastGeo){lastGeo=k;setPipe(d)}roller.position.set(0,-d+.39,0);ap=V3(0,-d+.48+ln,0)}
+ else{const th=e*1.5;if(k!==lastGeo){lastGeo=k;setTube(th)}tipBar.rotation.x=th;ad=V3(0,-Math.sin(th),Math.cos(th));ap=V3(3.15,Math.cos(th),Math.sin(th)).sub(ad.clone().multiplyScalar(ln))}
  aD.visible=SHOW.F&&am>.02;aD.position.copy(ap);aD.setDirection(ad);aD.setLength(ln,.25,.15);S.dtag=ap.clone().add(V3(.35,0,0))}
 function applyVis(){const sp=['hooke','lab','apply'].includes(S.mod),d=S.mod==='def',m=S.dm;
  gStand.visible=sp||(d&&m==='stretch');gRuler.visible=gHang.visible=sp;spr.visible=sp||(d&&(m==='stretch'||m==='compress'));
- handle.visible=d&&m==='stretch';plate.visible=platen.visible=d&&m==='compress';clamp3.visible=d&&(m==='bend'||m==='twist');beam.visible=d&&m==='bend';twG.visible=tipBar.visible=d&&m==='twist';
+ gDef.visible=true;handle.visible=d&&m==='stretch';plate.visible=platen.visible=d&&m==='compress';const bd=d&&m==='bend',tw=d&&m==='twist';pipe.visible=roller.visible=sup1.visible=sup2.visible=bd;sqTube.visible=tipBar.visible=wall.visible=tw;edges.forEach(l=>l.visible=tw);
  aD.visible=aW.visible=aS.visible=false;spr.material.color.set(sp?[0x5bc8ff,0x4dffa0,0xb57aff][['soft','med','stiff'].indexOf(S.sp)]:0x9fd8ff);lastGeo=''}
 /* ---------- readings ---------- */
+const labTable=()=>{const ks=Object.keys(S.data).map(Number).sort((a,b)=>a-b);return ks.length?'<table class="tb"><tr><th>m (g)</th><th>F (N)</th><th>L (cm)</th><th>x (cm)</th></tr>'+ks.map(f=>'<tr><td>'+f*100+'</td><td>'+f+'</td><td>'+(L0+S.data[f]).toFixed(1)+'</td><td>'+S.data[f].toFixed(1)+'</td></tr>').join('')+'</table>':note('Add a 100 g mass to start the table.')};
 function springRows(){const P=SP[S.sp],F=S.F,x=xOf(F)*100,L=L0+x,set=(ext(S.maxF,P)-S.maxF/P.k)*100,over=S.maxF>P.Fl+1e-9;
  const A=S.mod==='apply'&&CH&&!CH.done?CH.type:-1,q=(c,t)=>c?'?':t,kv=F>.05&&x>.05?F/(x/100):0;
  const r=[['Spring',P.n,'blue'],[chk('W','Load F (weight)'),q(A===2,F.toFixed(1)+' N'),'amber'],['Mass (g = 10 N/kg)',q(A===2,(F*100).toFixed(0)+' g'),'amber'],['Original length L₀',L0.toFixed(1)+' cm','green'],['Length L',q(A===1,L.toFixed(1)+' cm'),'blue'],['Extension x = L − L₀',q(A===1,x.toFixed(1)+' cm'),'green']];
@@ -284,7 +308,7 @@ function springRows(){const P=SP[S.sp],F=S.F,x=xOf(F)*100,L=L0+x,set=(ext(S.maxF
  if(S.mod!=='apply')r.push(['Region',over?'beyond limit':'proportional',over?'amber':'green']);
  if(set>.05)r.push(['Permanent set',set.toFixed(1)+' cm','violet']);
  if(S.mod==='hooke')r.push(note(over?'Beyond the <b>limit of proportionality</b>: F ÷ x is no longer constant and the spring is permanently deformed.':'Within the limit: <b>double the load, double the extension</b>. F ÷ x stays constant and equals <b>k</b>.'));
- if(S.mod==='lab'){const ks=Object.keys(S.data).map(Number).sort((a,b)=>a-b);r.push(ks.length?'<table class="tb"><tr><th>m (g)</th><th>F (N)</th><th>L (cm)</th><th>x (cm)</th></tr>'+ks.map(f=>'<tr><td>'+f*100+'</td><td>'+f+'</td><td>'+(L0+S.data[f]).toFixed(1)+'</td><td>'+S.data[f].toFixed(1)+'</td></tr>').join('')+'</table>':note('Add a 100 g mass to start the table.'))}
+ if(S.mod==='lab')r.push(labTable());
  if(S.mod==='apply')r.push(note('Use <b>F = kx</b>. Remember 1 m = 100 cm.'));
  return r}
 function defRows(){const am=S.am/100,N={stretch:'Tensile (stretch)',compress:'Compressive (squeeze)',bend:'Bending',twist:'Torsional (twist)'},p=S.dset>.01;
@@ -302,23 +326,37 @@ function drawLabels(){lctx.clearRect(0,0,lc.width,lc.height);if(S.mod==='quiz')r
  if(aW.visible)lbl('W',aW.position.clone().add(V3(0,-.4-S.F*.13,0)),'#ffc857',8,0);
  if(aS.visible)lbl('F',aS.position.clone().add(V3(0,.4+S.F*.13,0)),'#b57aff',8,0)}
 /* ---------- graph ---------- */
-const vc=$('v2canvas'),vx=vc.getContext('2d');
-function drawGraph(){const w=vc.clientWidth,h=vc.clientHeight;if(!w)return;if(vc.width!==w*DPR||vc.height!==h*DPR){vc.width=w*DPR;vc.height=h*DPR}vx.setTransform(DPR,0,0,DPR,0,0);vx.clearRect(0,0,w,h);
- const P=SP[S.sp],mx=Math.ceil(ext(P.Fm,P)*100/10)*10,my=P.Fm+1,pl=30,pb=22,pt=10,pr=8,X=x=>pl+x/mx*(w-pl-pr),Y=f=>h-pb-f/my*(h-pb-pt);
- vx.font='8px "Space Mono",monospace';vx.lineWidth=1;vx.strokeStyle='rgba(180,200,255,.12)';vx.fillStyle='rgba(200,215,255,.6)';vx.textAlign='center';
- for(let x=0;x<=mx;x+=10){vx.beginPath();vx.moveTo(X(x),pt);vx.lineTo(X(x),h-pb);vx.stroke();vx.fillText(x,X(x),h-pb+10)}
+const vc=$('v2canvas'),vx=vc.getContext('2d'),V2=$('view2d'),G={on:false,pts:[],map:null,side:''};
+const isBig=()=>V2.classList.contains('big');
+function setBig(b){V2.classList.remove('folded');V2.classList.toggle('big',b);document.body.classList.toggle('gbig',b);G.on=false;G.pts=[];G.side='';$('v2-grad').classList.remove('on')}
+$('v2-expand').onclick=e=>{e.stopPropagation();setBig(true)};$('v2-restore').onclick=e=>{e.stopPropagation();setBig(false)};
+$('v2-grad').onclick=e=>{e.stopPropagation();G.on=!G.on;G.pts=[];e.currentTarget.classList.toggle('on',G.on)};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&isBig())setBig(false)});
+const cands=()=>{const P=SP[S.sp];if(S.mod==='lab')return Object.entries(S.data).map(([f,x])=>[+x,+f]);const a=[];for(let i=0;i<=80;i++){const F=P.Fm*i/80;a.push([ext(F,P)*100,F])}return a};
+vc.addEventListener('pointerdown',e=>{const m=G.map;if(!G.on||!m||!isBig())return;const r=vc.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;let best=null,bd=16;
+ cands().forEach(c=>{const d=Math.hypot(m.X(c[0])-px,m.Y(c[1])-py);if(d<bd){bd=d;best=c}});
+ const pt=best||[Math.max(0,(px-m.pl)/(m.w-m.pl-m.pr)*m.mx),Math.max(0,(m.h-m.pb-py)/(m.h-m.pb-m.pt)*m.my)];if(G.pts.length>=2)G.pts=[];G.pts.push(pt);G.side=''});
+const gradInfo=()=>{if(G.pts.length<2)return null;const a=G.pts[0],b=G.pts[1],dx=b[0]-a[0],dF=b[1]-a[1];return{dx,dF,gc:dx?dF/dx:0,ok:Math.abs(dx)>.05}};
+function sideHtml(){let h=S.mod==='lab'?'<div style="font:700 10px \'Space Mono\',monospace;letter-spacing:1.5px;color:var(--muted);margin-bottom:4px">DATA PLOTTED</div>'+labTable():note('Use the gradient tool on the <b>straight part</b> of the curve.');const gi=gradInfo();
+ h+='<div class="note-box" style="margin-top:10px">'+(!G.on?'Press <b>∠ Gradient tool</b>, then click two points far apart on the straight part of the graph.':!gi?'Click the '+(G.pts.length?'second':'first')+' point.':gi.ok?'<b>ΔF</b> = '+Math.abs(gi.dF).toFixed(2)+' N<br><b>Δx</b> = '+Math.abs(gi.dx).toFixed(2)+' cm<br>gradient = ΔF ÷ Δx<br>= '+gi.gc.toFixed(3)+' N/cm<br>= <b style="color:var(--amber)">'+(gi.gc*100).toFixed(0)+' N/m</b> = k':'Points too close together in x.')+'</div>';return h}
+function drawGraph(){const w=vc.clientWidth,h=vc.clientHeight;if(!w||!h)return;if(vc.width!==w*DPR||vc.height!==h*DPR){vc.width=w*DPR;vc.height=h*DPR}vx.setTransform(DPR,0,0,DPR,0,0);vx.clearRect(0,0,w,h);
+ const big=isBig(),sc=big?1.5:1,P=SP[S.sp],mx=Math.ceil(ext(P.Fm,P)*100/10)*10,my=P.Fm+1,pl=30*sc,pb=22*sc,pt=10,pr=10,X=x=>pl+x/mx*(w-pl-pr),Y=f=>h-pb-f/my*(h-pb-pt);G.map={pl,pr,pt,pb,w,h,mx,my,X,Y};
+ vx.font=8*sc+'px "Space Mono",monospace';vx.lineWidth=1;vx.strokeStyle='rgba(180,200,255,.12)';vx.fillStyle='rgba(200,215,255,.6)';vx.textAlign='center';
+ for(let x=0;x<=mx;x+=10){vx.beginPath();vx.moveTo(X(x),pt);vx.lineTo(X(x),h-pb);vx.stroke();vx.fillText(x,X(x),h-pb+11*sc)}
  vx.textAlign='right';const fs=P.Fm>12?4:2;for(let f=0;f<=my;f+=fs){vx.beginPath();vx.moveTo(pl,Y(f));vx.lineTo(w-pr,Y(f));vx.stroke();vx.fillText(f,pl-3,Y(f)+3)}
  vx.strokeStyle='rgba(220,235,255,.6)';vx.beginPath();vx.moveTo(pl,pt);vx.lineTo(pl,h-pb);vx.lineTo(w-pr,h-pb);vx.stroke();
- vx.fillText('x (cm)',w-pr,h-2);vx.textAlign='left';vx.fillText('F (N)',pl+4,pt+4);
+ vx.fillText(big?'extension x (cm)':'x (cm)',w-pr,h-2);vx.textAlign='left';vx.fillText(big?'load F (N)':'F (N)',pl+4,pt+4*sc);
  if(S.mod==='hooke'){const xl=P.Fl/P.k*100,fe=Math.min(my,mx*P.k/100);
   vx.setLineDash([3,3]);vx.strokeStyle='rgba(180,200,255,.35)';vx.beginPath();vx.moveTo(X(0),Y(0));vx.lineTo(X(fe/P.k*100),Y(fe));vx.stroke();vx.setLineDash([]);
   vx.lineWidth=2;for(let i=0;i<60;i++){const a=P.Fm*i/60,b=P.Fm*(i+1)/60;vx.strokeStyle=b<=P.Fl+1e-9?'#5bc8ff':'#ff5e72';vx.beginPath();vx.moveTo(X(ext(a,P)*100),Y(a));vx.lineTo(X(ext(b,P)*100),Y(b));vx.stroke()}
-  vx.fillStyle='#ffc857';vx.beginPath();vx.arc(X(xl),Y(P.Fl),3.5,0,7);vx.fill();vx.fillText('limit of proportionality',X(xl)+6,Y(P.Fl)+12);
+  vx.fillStyle='#ffc857';vx.beginPath();vx.arc(X(xl),Y(P.Fl),3.5*sc,0,7);vx.fill();vx.fillText('limit of proportionality',X(xl)+6,Y(P.Fl)+12*sc);
   if(S.maxF>S.F+.01){vx.setLineDash([2,3]);vx.strokeStyle='#b57aff';vx.lineWidth=1.5;vx.beginPath();vx.moveTo(X(xOf(S.maxF)*100),Y(S.maxF));vx.lineTo(X(xOf(0)*100),Y(0));vx.stroke();vx.setLineDash([])}
-  const cx=X(xOf(S.F)*100),cy=Y(S.F);vx.setLineDash([2,3]);vx.lineWidth=1;vx.strokeStyle='rgba(255,200,87,.5)';vx.beginPath();vx.moveTo(cx,h-pb);vx.lineTo(cx,cy);vx.lineTo(pl,cy);vx.stroke();vx.setLineDash([]);vx.fillStyle='#ffc857';vx.beginPath();vx.arc(cx,cy,4.5,0,7);vx.fill()}
- else{const pts=Object.entries(S.data).map(([f,x])=>[+x,+f]),lin=pts.filter(p=>p[1]>0&&p[1]<=P.Fl);
-  if(lin.length>=2){const kc=lin.reduce((s,p)=>s+p[0]*p[1],0)/lin.reduce((s,p)=>s+p[0]*p[0],0),fe=Math.min(my,P.Fl*1.5);vx.strokeStyle='#ffc857';vx.lineWidth=1.5;vx.beginPath();vx.moveTo(X(0),Y(0));vx.lineTo(X(fe/kc),Y(fe));vx.stroke();vx.fillStyle='#ffc857';vx.textAlign='right';vx.fillText('gradient = k ≈ '+(kc*100).toFixed(0)+' N/m',w-pr,pt+12)}
-  vx.fillStyle='#5bc8ff';pts.forEach(p=>{vx.beginPath();vx.arc(X(p[0]),Y(p[1]),3.5,0,7);vx.fill()})}}
+  const cx=X(xOf(S.F)*100),cy=Y(S.F);vx.setLineDash([2,3]);vx.lineWidth=1;vx.strokeStyle='rgba(255,200,87,.5)';vx.beginPath();vx.moveTo(cx,h-pb);vx.lineTo(cx,cy);vx.lineTo(pl,cy);vx.stroke();vx.setLineDash([]);vx.fillStyle='#ffc857';vx.beginPath();vx.arc(cx,cy,4.5*sc,0,7);vx.fill()}
+ else{vx.fillStyle='#5bc8ff';Object.entries(S.data).forEach(([f,x])=>{vx.beginPath();vx.arc(X(x),Y(+f),3.5*sc,0,7);vx.fill()})}
+ if(big){if(G.on){G.pts.forEach(p=>{vx.fillStyle='#4dffa0';vx.beginPath();vx.arc(X(p[0]),Y(p[1]),6,0,7);vx.fill()});const gi=gradInfo();
+  if(gi){const a=G.pts[0],b=G.pts[1];vx.strokeStyle='#4dffa0';vx.lineWidth=1.5;vx.beginPath();vx.moveTo(X(a[0]),Y(a[1]));vx.lineTo(X(b[0]),Y(b[1]));vx.stroke();vx.setLineDash([5,4]);vx.beginPath();vx.moveTo(X(a[0]),Y(a[1]));vx.lineTo(X(b[0]),Y(a[1]));vx.lineTo(X(b[0]),Y(b[1]));vx.stroke();vx.setLineDash([]);
+   vx.fillStyle='#4dffa0';vx.font='700 12px "Space Mono",monospace';vx.textAlign='center';vx.fillText('Δx = '+Math.abs(gi.dx).toFixed(1)+' cm',(X(a[0])+X(b[0]))/2,Y(a[1])+(b[1]>=a[1]?16:-8));vx.textAlign='left';vx.fillText('ΔF = '+Math.abs(gi.dF).toFixed(1)+' N',X(b[0])+8,(Y(a[1])+Y(b[1]))/2)}}
+  const sh=sideHtml();if(sh!==G.side){$('v2side').innerHTML=sh;G.side=sh}}}
 /* ---------- challenge ---------- */
 function chNew(){const sp=['soft','med','stiff'][Math.floor(Math.random()*3)],P=SP[sp],type=Math.floor(Math.random()*3),F=1+Math.floor(Math.random()*(P.Fl-1)),xc=+(F/P.k*100).toFixed(2);
  CH={sp,P,type,F,xc,done:false,ans:[P.k,xc,F][type]};S.sp=sp;S.maxF=0;S.F=type===1?0:F;S.data={};S.Ld=L0;S.Vd=0;S.hideF=type===2;applyVis();
@@ -345,7 +383,7 @@ function setMod(id){S.mod=id;resetSp();S.dmax=0;S.am=40;document.querySelectorAl
  if(q){[gStand,gRuler,gHang,gDef,spr,aW,aS,aD].forEach(o=>o.visible=false);qzStart();drawLabels();return}
  $('view2d').style.display=id==='hooke'||id==='lab'?'':'none';$('v2t').textContent='LOAD–EXTENSION GRAPH';
  $('info').innerHTML=M[id].info;applyVis();ctl();if(id==='apply')chNew();
- setPause(false);camAnim=null;topOn=false;setViewBtn();orb.theta=.4;orb.phi=.2;orb.radius=13;orb.cy=-.5;applyOrbit();lastHud=''}
+ setBig(false);setPause(false);camAnim=null;topOn=false;setViewBtn();orb.theta=.4;orb.phi=.2;orb.radius=13;orb.cy=-.5;applyOrbit();lastHud=''}
 document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>setMod(b.dataset.mod)));
 /* ---------- quiz data ---------- */
 const QZ={easy:[
@@ -388,10 +426,10 @@ function flyTo(to,ms){const from={theta:orb.theta,phi:orb.phi,radius:orb.radius,
 function stepCam(now){if(!camAnim)return false;const k=Math.min(1,(now-camAnim.t0)/camAnim.ms),e=ease(k),a=camAnim.from,b=camAnim.to;
  ['theta','phi','radius','cy'].forEach(q=>orb[q]=a[q]+(b[q]-a[q])*e);applyOrbit();if(k>=1)camAnim=null;return true}
 canvas.addEventListener('pointerdown',()=>{camAnim=null});canvas.addEventListener('wheel',()=>{camAnim=null});
-const pb=$('pauseBtn');
+const pb=document.createElement('button');
 function setPause(v){S.paused=v;pb.classList.toggle('on',v);pb.textContent=v?'\u25B6 RESUME':'\u23F8 PAUSE'}
 pb.addEventListener('click',()=>setPause(!S.paused));
-addEventListener('keydown',e=>{if(e.code==='Space'&&S.mod!=='quiz'&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();setPause(!S.paused)}});
+addEventListener('keydown',e=>{if(false&&S.mod!=='quiz'&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();setPause(!S.paused)}});
 const vb=$('viewBtn');
 function setViewBtn(){vb.classList.toggle('on',topOn);vb.textContent=topOn?'\u25A3 3D VIEW':'\u2B12 SIDE'}
 vb.addEventListener('click',()=>{
