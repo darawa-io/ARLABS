@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Moment of a Force Lab | PHY41</title>
+<link rel="icon" type="image/png" href="assets/logo1.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap');
+:root{--bg:#07090f;--border:rgba(180,200,255,.10);--amber:#ffc857;--blue:#5bc8ff;--violet:#b57aff;--green:#4dffa0;--red:#ff5e72;--text:#ddeeff;--muted:rgba(180,210,255,.45)}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;font-weight:300;overflow:hidden;height:100vh;width:100vw;color:var(--text);touch-action:none;-webkit-tap-highlight-color:transparent}
+#mainCanvas{position:absolute;inset:0;z-index:1;touch-action:none}
+#labelCanvas{position:absolute;inset:0;pointer-events:none;z-index:3}
+#title{position:absolute;top:16px;left:16px;z-index:5}
+#title h1{font-family:'Syne',sans-serif;font-size:15px;font-weight:800;color:#fff;letter-spacing:.4px}
+#title p{font-size:9px;color:rgba(180,200,255,.4);letter-spacing:1.6px;text-transform:uppercase;margin-top:2px;font-family:'Space Mono',monospace}
+#tabbar{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:4px;background:rgba(10,14,28,.92);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;padding:5px;z-index:10;max-width:calc(100vw - 200px);overflow-x:auto}
+#tabbar::-webkit-scrollbar{height:0}
+.tab-btn{padding:8px 11px;border-radius:9px;border:none;background:transparent;color:var(--muted);font-family:'Space Mono',monospace;font-size:9.5px;white-space:nowrap;cursor:pointer;transition:all .18s}
+.tab-btn:hover{color:#fff}.tab-btn.on{background:rgba(91,200,255,.2);color:#fff}
+.panel{background:rgba(10,14,28,.92);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:16px;padding:15px;z-index:10}
+.panel>h2,#v2head{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2.5px;color:rgba(180,200,255,.45);text-transform:uppercase;margin-bottom:10px;border-bottom:1px solid var(--border);padding-bottom:8px;cursor:pointer;display:flex;justify-content:space-between;user-select:none}
+.panel>h2::after{content:'\25BE'}.folded>h2::after{content:'\25B8'}.folded>*:not(h2){display:none!important}.folded>h2{margin:0;border:0;padding:0}
+#rightCol{position:absolute;top:70px;right:14px;width:230px;z-index:10;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 150px);overflow-y:auto}
+#view2d{display:none}#view2d.show{display:block}
+#v2head{cursor:default;margin-bottom:6px}
+#v2canvas{display:block;width:100%;height:190px}
+.dr{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;padding:5px 8px;border-radius:8px;background:rgba(180,200,255,.04);gap:6px}
+.dl{font-family:'Space Mono',monospace;font-size:10px;color:rgba(180,210,255,.6)}
+.dv{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;text-align:right}
+.dv.amber{color:var(--amber)}.dv.blue{color:var(--blue)}.dv.violet{color:var(--violet)}.dv.green{color:var(--green)}
+.hdiv{height:1px;background:var(--border);margin:9px 0}
+#legend{display:flex;flex-wrap:wrap;gap:6px 10px;font-family:'Space Mono',monospace;font-size:9px}
+.legchip{display:flex;align-items:center;gap:4px;color:rgba(200,215,255,.65)}
+.legdot{width:8px;height:8px;border-radius:50%}
+.note-box{padding:8px 9px;border-radius:9px;background:rgba(180,120,255,.06);border:1px solid rgba(180,120,255,.18);font-size:10px;font-family:'Space Mono',monospace;color:rgba(210,220,255,.8);line-height:1.7}
+#infoPanel{position:absolute;top:70px;left:14px;width:270px;max-width:calc(100vw - 320px);max-height:calc(100vh - 160px);overflow-y:auto}
+#info h3{font-family:'Syne',sans-serif;font-size:13.5px;font-weight:700;color:#fff;margin-bottom:8px}
+#info p{font-size:11.5px;line-height:1.65;color:rgba(210,222,250,.82);margin-bottom:8px}
+#info b{color:#fff}.pos{color:var(--red);font-weight:700}.neg{color:var(--violet);font-weight:700}
+.step-tag{display:inline-block;font-family:'Space Mono',monospace;font-size:9px;color:var(--green);background:rgba(77,255,160,.08);border:1px solid rgba(77,255,160,.25);border-radius:6px;padding:2px 7px;letter-spacing:.5px}
+#controls{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:7px;align-items:center;background:rgba(10,14,28,.92);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:40px;padding:8px 14px;z-index:10;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px)}
+#ctrlbody{display:flex;gap:7px;align-items:center;flex-wrap:wrap;justify-content:center}
+.btn{padding:7px 14px;border-radius:26px;border:1px solid rgba(180,200,255,.25);background:rgba(180,200,255,.06);color:var(--blue);font-family:'DM Sans',sans-serif;font-size:11.5px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap;outline:none}
+.btn:hover{background:rgba(180,200,255,.14)}.btn.on{background:rgba(91,200,255,.2);border-color:var(--blue);color:#fff}
+.btn.green{border-color:rgba(77,255,160,.4);color:var(--green);background:rgba(77,255,160,.06)}
+.btn.amber{border-color:rgba(255,200,87,.4);color:var(--amber);background:rgba(255,200,87,.06)}
+.sep{width:1px;height:20px;background:var(--border)}
+.sw{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10.5px;font-family:'Space Mono',monospace;white-space:nowrap}
+input[type=range]{-webkit-appearance:none;height:4px;border-radius:2px;background:rgba(180,200,255,.15);outline:none;cursor:pointer;width:90px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--violet);box-shadow:0 0 8px rgba(181,122,255,.6)}
+#hint{position:absolute;bottom:68px;left:50%;transform:translateX(-50%);font-size:8.5px;color:rgba(180,200,255,.25);letter-spacing:1px;pointer-events:none;font-family:'Space Mono',monospace;z-index:10;white-space:nowrap}
+#quiz{position:fixed;inset:70px 0 0 0;z-index:9;display:none;align-items:flex-start;justify-content:center;overflow-y:auto;touch-action:pan-y;padding:16px;background:rgba(7,9,15,.88)}
+#quiz-box{background:rgba(13,17,32,.97);border:1px solid var(--border);border-radius:16px;padding:22px;max-width:660px;width:100%}
+.qz-meta{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:1.5px;color:var(--amber);margin-bottom:8px;display:flex;justify-content:space-between}
+.qz-bar{height:4px;border-radius:3px;background:rgba(180,200,255,.1);margin-bottom:16px;overflow:hidden}
+.qz-bar i{display:block;height:100%;background:var(--blue)}
+.qz-q{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;color:#fff;margin-bottom:14px;line-height:1.4}
+.qz-opt{display:block;width:100%;text-align:left;padding:11px 14px;margin-bottom:8px;border-radius:11px;border:1px solid rgba(180,200,255,.2);background:rgba(180,200,255,.05);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer}
+.qz-opt:hover:not(:disabled){background:rgba(91,200,255,.14)}
+.qz-opt.ok{border-color:var(--green);background:rgba(77,255,160,.14)}.qz-opt.bad{border-color:var(--red);background:rgba(255,94,114,.14)}
+.qz-exp{margin:10px 0;padding:10px 12px;border-radius:10px;background:rgba(255,200,87,.07);border:1px solid rgba(255,200,87,.25);font-size:12px;line-height:1.6;color:rgba(230,236,255,.9)}
+.qz-score{font-family:'Syne',sans-serif;font-size:34px;font-weight:800;color:#fff;margin:6px 0}
+@media (max-width:820px){#infoPanel{display:none}#rightCol{top:100px;width:190px;max-height:calc(100vh - 190px)}#tabbar{max-width:calc(100vw - 20px);top:60px;left:14px;transform:none}#quiz{inset:100px 0 0 0}}
+#view2d.big{position:fixed;left:10vw;top:10vh;width:80vw;height:80vh;z-index:30;display:flex;flex-direction:column;box-shadow:0 0 0 100vmax rgba(4,6,18,.55)}
+#view2d.big #v2canvas{flex:1;height:auto;min-height:0}
+body.gbig #rightCol{z-index:40}
+#v2head{flex-wrap:wrap;font-size:9px;letter-spacing:1.5px;gap:6px;align-items:center}
+#v2btns{display:flex;gap:4px;letter-spacing:0}
+.v2b{background:none;border:1px solid var(--border);color:var(--blue);border-radius:7px;cursor:pointer;font-size:11px;padding:2px 7px;font-family:'DM Sans',sans-serif}
+.v2b.on{background:rgba(255,200,87,.2);border-color:var(--amber);color:var(--amber)}.v2b:disabled{opacity:.35;cursor:not-allowed}
+#v2-restore{display:none}#view2d.big #v2-restore{display:inline-block}#view2d.big #v2-expand{display:none}
+#v2canvas{touch-action:none}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+#chal{position:absolute;bottom:84px;left:50%;transform:translateX(-50%);z-index:15;display:none;width:min(620px,calc(100vw - 24px))}
+#chal.show{display:block}
+#chal-bar{background:rgba(10,14,28,.97);backdrop-filter:blur(22px);border:1px solid rgba(255,200,87,.4);border-radius:18px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#chal-head{display:flex;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid rgba(255,200,87,.2);padding-bottom:6px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--amber);text-transform:uppercase;font-weight:700}
+#chal-score{color:var(--green);letter-spacing:0;font-size:10.5px}
+#chal-prompt{font-size:12px;line-height:1.5;margin-bottom:10px;color:var(--text)}#chal-prompt b{color:#fff}
+#chal-steps{display:none;flex-wrap:wrap;gap:6px 14px;margin-bottom:10px;font-family:'Space Mono',monospace;font-size:10px}
+#chal-steps.show{display:flex}
+#chal-steps .st{color:var(--muted)}#chal-steps .st.done{color:var(--green)}
+#chal-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#chal-row label,#chal-unit{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted)}
+.chal-input{background:rgba(180,200,255,.08);border:1px solid rgba(180,200,255,.3);color:var(--text);border-radius:8px;padding:6px 10px;font-family:'Space Mono',monospace;font-size:12px;outline:none;width:130px}
+.chal-input:focus{border-color:var(--blue)}.chal-input:disabled{opacity:.45;cursor:not-allowed}
+#chal-result{display:none;font-size:11.5px;line-height:1.55;margin-top:8px;padding:8px 12px;border-radius:10px}
+#chal-result.pass{display:block;background:rgba(77,255,160,.12);color:var(--green);border:1px solid rgba(77,255,160,.35)}
+#chal-result.fail{display:block;background:rgba(255,94,114,.12);color:var(--red);border:1px solid rgba(255,94,114,.35)}
+#chal-result.warn{display:block;background:rgba(255,200,87,.1);color:var(--amber);border:1px solid rgba(255,200,87,.35)}
+#chal-actions{display:flex;gap:8px;margin-top:8px}
+
+#title{display:flex;align-items:center;gap:10px}
+#title-logo{width:34px;height:37px;flex-shrink:0;opacity:.82}
+/* Calculator + QR buttons */
+#qr-btn{position:fixed;bottom:20px;right:20px;width:40px;height:40px;border-radius:11px;border:1px solid rgba(120,180,255,.25);background:rgba(6,8,20,.92);backdrop-filter:blur(14px);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:200;transition:all .2s;color:rgba(120,180,255,.7)}
+#qr-btn:hover{border-color:rgba(120,180,255,.55);background:rgba(120,180,255,.14);color:#78b4ff}
+#qr-btn svg{width:20px;height:20px}
+#qr-modal{display:none;position:fixed;inset:0;z-index:300;background:rgba(4,8,20,.78);backdrop-filter:blur(10px);align-items:center;justify-content:center}
+#qr-modal.show{display:flex}
+#qr-modal-box{background:rgba(6,10,22,.97);border:1px solid rgba(120,180,255,.3);border-radius:20px;padding:26px 24px 22px;text-align:center;position:relative;max-width:270px;width:90%}
+#qr-modal-box h3{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:rgba(120,180,255,.5);text-transform:uppercase;margin-bottom:14px}
+#qr-modal-box img{width:168px;height:168px;border-radius:10px;border:2px solid rgba(120,180,255,.2);display:block;margin:0 auto 14px}
+#qr-modal-box p{font-family:'Space Mono',monospace;font-size:8px;color:rgba(120,180,255,.38);letter-spacing:1px;word-break:break-all;line-height:1.7}
+#qr-modal-close{position:absolute;top:10px;right:13px;background:none;border:none;color:rgba(160,200,255,.38);font-size:17px;cursor:pointer;line-height:1;transition:color .2s;padding:2px 4px}
+#qr-modal-close:hover{color:#78b4ff}
+#calc-btn{position:fixed;bottom:68px;right:20px;width:40px;height:40px;border-radius:11px;border:1px solid rgba(255,200,87,.3);background:rgba(6,8,20,.92);backdrop-filter:blur(14px);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:200;transition:all .2s;color:rgba(255,200,87,.7)}
+#calc-btn:hover,#calc-btn.on{border-color:rgba(255,200,87,.7);background:rgba(255,200,87,.14);color:var(--amber)}
+#calc-btn svg{width:20px;height:20px}
+#calc-panel{position:fixed;z-index:1100;right:16px;bottom:116px;width:min(380px,calc(100vw - 20px));height:min(620px,calc(100vh - 140px));display:none;flex-direction:column;background:rgba(10,14,28,.97);border:1px solid rgba(255,200,87,.35);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden}
+#calc-panel.show{display:flex}
+#calc-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid var(--border);background:rgba(255,200,87,.06)}
+#calc-head:active{cursor:grabbing}
+#calc-head h2{font:700 10px 'Space Mono';letter-spacing:1.5px;color:var(--amber)}
+#calc-close{border:1px solid var(--border);background:rgba(180,200,255,.08);color:var(--muted);font-size:13px;width:26px;height:26px;border-radius:7px;cursor:pointer}
+#calc-close:hover{color:#fff;background:rgba(180,200,255,.18)}
+#calc-frame{flex:1;width:100%;border:0;background:#07090f;min-height:0}
+#calc-panel.drag #calc-frame{pointer-events:none}
+@media(max-width:1040px){#calc-btn{right:10px;bottom:calc(62px + env(safe-area-inset-bottom,0px))}#qr-btn{right:10px}}
+@media(max-width:600px){#calc-panel{left:10px;right:10px;width:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px));height:min(600px,calc(100vh - 150px))}}
+/* Quiz levels */
+.qz-level{display:inline-block;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border:1px solid;border-radius:8px;padding:2px 7px;margin-right:8px}
+.qz-break{display:flex;flex-direction:column;gap:8px;margin:0 0 16px;max-width:320px}
+.qb-row{display:flex;align-items:center;gap:10px;font-family:'Space Mono',monospace;font-size:11px}
+.qb-name{width:66px}
+.qb-bar{flex:1;height:6px;border-radius:3px;background:rgba(180,200,255,.12);overflow:hidden}
+.qb-bar i{display:block;height:100%;border-radius:3px}
+.qb-val{width:38px;text-align:right;color:var(--text)}
+
+.panel.folded{height:auto!important;min-height:0!important;max-height:none!important;padding-bottom:8px!important}
+.panel.folded>#v2head{display:flex!important;border:0;padding:0;margin:0}
+#v2head{cursor:pointer!important;justify-content:space-between;margin-bottom:6px}
+#v2head::after{content:"\25BE"}
+.folded>#v2head::after{content:"\25B8"}
+#ctrlfold{display:block;width:100%;background:none;border:0;color:rgba(180,200,255,.55);font:700 10px "Space Mono",monospace;letter-spacing:.12em;cursor:pointer;padding:0 10px 2px}
+#controls.cfolded #ctrlbody{display:none}
+#controls.cfolded{border-radius:20px;padding:4px 14px}
+#viewBar{position:fixed;left:16px;bottom:20px;z-index:11;display:flex;gap:8px}
+#viewBtn,#pauseBtn{padding:9px 16px;font-family:'Space Mono',monospace;font-size:10px;letter-spacing:.12em;background:rgba(6,8,20,.92);backdrop-filter:blur(14px);border-color:rgba(120,180,255,.3)}
+#pauseBtn.on{border-color:rgba(77,255,160,.6);color:var(--green);background:rgba(77,255,160,.1)}
+#viewBtn.on{border-color:rgba(255,200,87,.7);color:var(--amber);background:rgba(255,200,87,.12)}
+.vchk{display:flex;align-items:center;gap:6px;cursor:pointer}
+.vchk input{margin:0;width:13px;height:13px;cursor:pointer}
+.tb{width:100%;border-collapse:collapse;font-family:'Space Mono',monospace;font-size:9.5px;margin-top:6px}
+.tb th{color:var(--amber);font-weight:700;text-align:right;padding:2px 3px;border-bottom:1px solid var(--border)}
+.tb td{text-align:right;padding:2px 3px;color:var(--text)}
+#v2cwrap{position:relative;height:190px}
+#v2canvas{position:absolute!important;inset:0;width:100%!important;height:100%!important}
+#v2side{display:none}
+#v2-grad{display:none}#view2d.big #v2-grad{display:inline-block}
+#view2d.big #v2body{display:flex;flex:1;min-height:0;gap:14px}
+#view2d.big #v2cwrap{flex:1;height:auto}
+#view2d.big #v2side{display:block;width:250px;overflow-y:auto}
+#view2d.big #v2head{font-size:11px;margin-bottom:10px}
+#view2d.big{padding:18px}
+</style>
+</head>
+<body>
+<canvas id="mainCanvas"></canvas><canvas id="labelCanvas"></canvas>
+<div id="title"><svg id="title-logo" viewBox="0 0 600 652" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><g fill="#BBBBBB" transform="translate(0 652) scale(0.1 -0.1)"><path d="m2780,6013c-410,-25 -836,-170 -1195,-408c-666,-441 -1097,-1146 -1185,-1935c-16,-136 -16,-426 -1,-560c40,-359 168,-736 362,-1067c88,-149 80,-146 124,-48l37,84l-65,124c-162,308 -258,604 -297,922c-27,216 -9,559 41,795c133,616 538,1198 1079,1552c388,254 819,382 1285,381c364,-1 676,-74 1010,-238c755,-369 1283,-1119 1375,-1955c16,-142 13,-437 -5,-575c-13,-97 -52,-275 -91,-412c-3,-13 -2,-23 2,-23c29,0 160,115 189,165c53,90 87,417 74,712c-24,527 -209,1028 -544,1474c-110,146 -362,395 -513,508c-504,374 -1063,542 -1682,504z"/><path d="m2879,5460c-78,-23 -124,-92 -116,-173c2,-26 13,-61 24,-75c18,-25 71,-66 94,-74c6,-2 7,-306 3,-860l-7,-857l-31,-7c-88,-19 -177,-90 -224,-179c-24,-44 -27,-61 -27,-145c0,-85 3,-101 28,-148c38,-73 108,-137 176,-163c77,-29 195,-24 266,11c61,30 126,95 156,156c27,57 36,164 20,231c-27,107 -116,200 -223,231l-58,17l0,858c0,652 3,858 12,855c12,-4 93,-121 415,-595c332,-490 680,-1001 760,-1115l54,-77l-34,-38c-66,-73 -82,-117 -82,-223c0,-80 4,-102 24,-140c32,-61 96,-126 156,-158c44,-24 61,-27 145,-27c84,0 102,3 152,28c115,56 182,167 182,297c0,90 -26,159 -84,223c-95,104 -198,130 -366,92c-35,-8 -25,-20 -260,325c-47,69 -136,199 -198,290c-99,145 -562,827 -730,1075l-61,90l22,45c28,53 28,82 4,135c-24,52 -56,80 -106,94c-45,12 -50,12 -86,1z"/><path d="m5455,2629c-22,-18 -62,-53 -88,-78l-48,-46l3,-565c2,-440 0,-587 -11,-663c-7,-54 -11,-101 -7,-104c12,-12 115,106 146,168c55,108 60,155 58,554c0,198 -4,451 -7,563l-6,202l-40,-31z"/><path d="m5002,2384c-110,-87 -108,-77 -93,-472c12,-337 8,-406 -24,-456c-26,-39 -76,-56 -185,-63c-118,-7 -127,0 -89,75c20,39 24,62 24,133c0,79 -3,92 -35,155c-63,123 -167,180 -316,172c-73,-4 -94,-10 -167,-46c-109,-54 -206,-143 -314,-289c-47,-64 -90,-113 -100,-113c-14,0 -15,13 -10,123c3,68 2,129 -2,136c-10,16 -60,-5 -110,-47c-32,-27 -34,-31 -41,-127c-9,-118 -13,-131 -51,-150c-35,-19 -162,-20 -177,-2c-5,6 -16,38 -23,71c-7,32 -20,68 -30,79c-17,21 -17,21 -83,-43l-67,-65l31,-95l31,-94l-27,-51c-84,-156 -257,-350 -384,-430l-45,-28l58,-20c61,-20 67,-33 26,-55c-33,-18 -146,-8 -284,24c-179,42 -191,42 -250,-3c-72,-56 -68,-72 29,-106c174,-61 385,-84 475,-52c63,22 127,70 228,173c117,118 214,246 259,342c20,41 41,86 47,100c10,19 30,29 102,50c50,15 104,34 122,43c43,23 55,21 84,-9c53,-57 66,-59 294,-57c147,1 236,7 295,18c141,28 192,29 272,9c48,-13 107,-19 173,-18c177,1 292,53 368,166c79,120 93,243 77,718c-7,195 -13,356 -14,358c-2,1 -35,-23 -74,-54zm-625,-682c76,-39 120,-121 95,-177c-16,-35 -141,-92 -252,-115c-107,-22 -357,-37 -379,-22c-20,14 -7,39 67,127c75,88 192,175 269,200c61,19 147,13 200,-13z"/><path d="m1084,2227l-69,-68l58,-54c32,-30 65,-55 73,-55c8,0 39,22 68,50l53,50l29,-31c16,-17 43,-39 61,-50c38,-24 49,-20 112,45l44,45l-58,65c-31,36 -60,66 -64,66c-4,0 -33,-27 -65,-59l-58,-59l-58,61l-58,62l-68,-68z"/><path d="m2769,2272c-14,-9 -53,-41 -87,-71l-62,-54l1,-588c1,-481 4,-586 15,-582c21,8 89,102 123,170c18,36 35,91 41,130c10,73 11,702 1,895l-6,118l-26,-18z"/><path d="m3941,2219l-64,-70l64,-65c35,-35 69,-64 75,-64c19,0 114,108 114,130c0,19 -104,141 -119,139c-3,0 -35,-32 -70,-70z"/><path d="m1195,1926c-57,-49 -175,-226 -214,-320c-21,-50 -25,-78 -26,-156c0,-86 3,-100 29,-147c82,-148 314,-188 485,-83c153,94 200,287 114,469c-32,67 -107,149 -183,201c-57,38 -133,80 -147,80c-5,0 -31,-20 -58,-44zm122,-226c58,-33 113,-95 142,-161c28,-60 26,-90 -6,-121c-39,-38 -78,-50 -154,-51c-145,0 -230,90 -185,198c30,71 111,162 146,165c3,0 28,-13 57,-30z"/><path d="m2013,1864c-129,-47 -223,-209 -223,-384c0,-170 75,-259 242,-290c54,-10 69,-9 212,16l39,7l-23,-42c-25,-43 -119,-141 -180,-187c-99,-74 -221,-111 -394,-120c-150,-8 -162,-13 -110,-47c98,-65 239,-102 359,-95c196,13 383,179 458,407c99,297 29,607 -160,718c-56,32 -157,40 -220,17zm138,-200c57,-28 121,-135 135,-221c6,-40 5,-42 -20,-49c-15,-3 -64,-4 -110,-2c-193,10 -273,123 -169,239c52,57 98,67 164,33z"/><path d="m4400,1011c-14,-5 -70,-38 -125,-75c-198,-132 -417,-229 -649,-286c-129,-31 -323,-60 -409,-60c-128,0 -265,-47 -322,-109c-37,-41 -13,-46 238,-46c304,0 484,29 744,119c255,89 534,253 723,424l45,41l-110,0c-60,-1 -121,-4 -135,-8z"/></g></svg><div id="title-text"><h1>MOMENT OF A FORCE LAB</h1><p>Key Concept 9 · Turning effects</p></div></div>
+<div id="tabbar">
+  <button class="tab-btn" data-mod="mom">1 · MOMENTS</button>
+  <button class="tab-btn" data-mod="beam">2 · BALANCING (LAB 6)</button>
+  <button class="tab-btn" data-mod="cg">3 · CENTRE OF GRAVITY</button>
+  <button class="tab-btn" data-mod="stab">4 · STABILITY (LAB 7)</button>
+  <button class="tab-btn" data-mod="apply">5 · APPLY IT</button>
+  <button class="tab-btn" data-mod="quiz">6 · SELF-TEST</button>
+</div>
+<div id="rightCol">
+  <div id="view2d" class="panel show"><div id="v2head"><span id="v2t"></span><span id="v2btns"><button class="v2b" id="v2-grad">&#x2220; Gradient tool</button><button class="v2b" id="v2-expand">&#x2922; Expand</button><button class="v2b" id="v2-restore">&#x2921; Restore</button></span></div><div id="v2body"><div id="v2cwrap"><canvas id="v2canvas"></canvas></div><div id="v2side"></div></div></div>
+  <div id="hud" class="panel"><h2>Readings</h2><div class="hdiv"></div><div id="hudBody"></div></div>
+</div>
+<div id="quiz"><div id="quiz-box"></div></div>
+<div id="infoPanel" class="panel"><h2>Concept</h2><div id="info"></div></div>
+<div id="chal"><div id="chal-bar"><div id="chal-head"><span>Apply moments</span><span id="chal-score"></span></div><div id="chal-prompt"></div><div id="chal-row"><label for="chal-in">Answer</label><input class="chal-input" id="chal-in" type="number" step="any" inputmode="decimal"><span id="chal-unit"></span><button class="btn green" id="chal-ok">Check</button></div><div id="chal-result"></div></div></div>
+<div id="controls"><div id="ctrlbody"></div></div>
+<div id="viewBar"><button id="viewBtn" class="btn">⬒ TOP</button></div>
+<div id="hint">drag: rotate view · scroll / pinch: zoom</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const canvas=$('mainCanvas'),lc=$('labelCanvas'),lctx=lc.getContext('2d'),DPR=Math.min(devicePixelRatio||1,2);
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x07090f,.012);
+const cam=new THREE.PerspectiveCamera(50,1,.1,200);
+function resize(){const w=innerWidth,h=innerHeight;renderer.setSize(w,h);cam.aspect=w/h;cam.updateProjectionMatrix();lc.width=w;lc.height=h}
+addEventListener('resize',resize);resize();
+scene.add(new THREE.AmbientLight(0xffffff,2.2));
+const sun=new THREE.DirectionalLight(0xfff8f0,1.1);sun.position.set(5,10,6);scene.add(sun);
+const rim=new THREE.DirectionalLight(0x6688ff,.5);rim.position.set(-6,4,-4);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:0x0d1020,roughness:.95}));floor.rotation.x=-Math.PI/2;floor.position.y=-3.4;scene.add(floor);
+const grid=new THREE.GridHelper(40,30,0x1a2540,0x121c30);grid.position.y=-3.38;scene.add(grid);
+/* orbit */
+const orb={theta:.25,phi:.12,radius:14.5,cx:0,cy:-.5,cz:0};
+function applyOrbit(){orb.phi=Math.max(-.6,Math.min(1.5,orb.phi));orb.radius=Math.max(4,Math.min(30,orb.radius));const r=orb.radius,p=orb.phi,t=orb.theta;cam.position.set(orb.cx+r*Math.cos(p)*Math.sin(t),orb.cy+r*Math.sin(p),orb.cz+r*Math.cos(p)*Math.cos(t));cam.lookAt(orb.cx,orb.cy,orb.cz)}
+const ptrs=new Map();let pd=0,pr=0;const pdist=()=>{const a=[...ptrs.values()];return Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===2){pd=pdist();pr=orb.radius}});
+canvas.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;if(ptrs.size===1){orb.theta-=(e.clientX-p.x)*.005;orb.phi+=(e.clientY-p.y)*.005}p.x=e.clientX;p.y=e.clientY;if(ptrs.size===2&&pd>0)orb.radius=pr*pd/pdist();applyOrbit()});
+const pup=e=>ptrs.delete(e.pointerId);canvas.addEventListener('pointerup',pup);canvas.addEventListener('pointercancel',pup);
+canvas.addEventListener('wheel',e=>{orb.radius+=e.deltaY*.01;applyOrbit();e.preventDefault()},{passive:false});
+
+/* ---------- helpers + shared objects ---------- */
+const V3=(x,y,z)=>new THREE.Vector3(x,y,z),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rnd=n=>Math.floor(Math.random()*n);
+const metal=new THREE.MeshStandardMaterial({color:0x8fa2c0,metalness:.6,roughness:.35}),wood=new THREE.MeshStandardMaterial({color:0xc8a26b,roughness:.7});
+const bx=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||scene).add(o);return o};
+const lin=(c,dash)=>new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(),V3(0,1,0)]),dash?new THREE.LineDashedMaterial({color:c,dashSize:.12,gapSize:.08}):new THREE.LineBasicMaterial({color:c}));
+const setLine=(l,a,b)=>{l.geometry.setFromPoints([a,b]);if(l.material.isLineDashedMaterial)l.computeLineDistances()};
+const arr=c=>new THREE.ArrowHelper(V3(0,-1,0),V3(),1,c,.25,.15);
+const gM=new THREE.Group(),gB=new THREE.Group(),gC=new THREE.Group(),gS=new THREE.Group();scene.add(gM,gB,gC,gS);
+const S={mod:'mom',mF:20,mD:25,mT:0,w1:4,d1:20,w2:0,d2:10,w3:2,d3:30,w4:0,d4:10,ba:0,bv:0,rec:[],sh:'irr',pin:0,lines:{},th:0,tv:0,tt:0,so:'stem',fill:0,al:0,top:false,ph:0,tvv:0,paused:false};
+const SHOW={F:true,R:true,G:false},VC={F:'#ffc857',R:'#b57aff',G:'#ff5e72'};
+let CH=null,chScore=0,chN=0,lastHud='';
+/* ===== 1. moment: spanner on a nut ===== */
+bx(8,5.4,.2,new THREE.MeshStandardMaterial({color:0x1e2a40,metalness:.3,roughness:.6}),1.2,0,-.5,gM);
+const nutG=new THREE.Group();gM.add(nutG);const nut=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.5,6),metal);nut.rotation.x=Math.PI/2;nutG.add(nut);bx(.5,.09,.06,new THREE.MeshBasicMaterial({color:0xff5e72}),.3,0,.27,nutG);
+const spn=new THREE.Group(),spm=new THREE.MeshStandardMaterial({color:0xb7c4dc,metalness:.7,roughness:.3});gM.add(spn);
+{const hd=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.16,28),spm);hd.rotation.x=Math.PI/2;hd.position.z=.4;spn.add(hd);bx(3.4,.4,.16,spm,1.7,0,.4,spn);
+ const tp=[];for(let c=0;c<=30;c+=5)tp.push(V3(c*.1,.2,.49),V3(c*.1,.05,.49));spn.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tp),new THREE.LineBasicMaterial({color:0x1a2540})))}
+const aF=arr(0xffc857),perp=lin(0x4dffa0,true),act=lin(0xffc857,true);gM.add(aF,perp,act);
+function updM(dt){const F=S.mF,d=S.mD,th=S.mT*Math.PI/180,u=V3(-Math.sin(th),-Math.cos(th),0),P=V3(d*.1,0,0),foot=P.clone().sub(u.clone().multiplyScalar(P.dot(u))),len=.4+F*.05;
+ S.mM=F*d*Math.cos(th)/100;S.mdp=d*Math.cos(th);S.mfoot=foot;aF.visible=F>0&&d>0&&SHOW.F;aF.position.set(P.x-u.x*len,P.y-u.y*len,.6);aF.setDirection(u);aF.setLength(len,.25,.15);
+ setLine(perp,V3(0,0,.6),V3(foot.x,foot.y,.6));setLine(act,V3(P.x-u.x*3.5,P.y-u.y*3.5,.6),V3(P.x+u.x*2.5,P.y+u.y*2.5,.6));if(!S.paused)nutG.rotation.z-=S.mM*.45*dt}
+/* ===== 2. beam on a pivot ===== */
+const gBeam=new THREE.Group();gB.add(gBeam);bx(10.2,.16,.6,wood,0,0,0,gBeam);
+{const tp=[];for(let c=-50;c<=50;c+=5){const l=c%10?.1:.2;tp.push(V3(c*.1,.082,-.3),V3(c*.1,.082,-.3+l))}gBeam.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tp),new THREE.LineBasicMaterial({color:0x2a1a08})))}
+const pv=new THREE.Mesh(new THREE.CylinderGeometry(.03,.9,1.9,3),metal);pv.position.y=-1.03;gB.add(pv);bx(3,.2,1.4,metal,0,-2.08,0,gB);
+const KEYS=[['w1','d1'],['w2','d2'],['w3','d3'],['w4','d4']];
+const LD=KEYS.map((k,i)=>{const g=new THREE.Group(),dm=[],col=i<2?0x5bc8ff:0xffc857;const st=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.4,6),metal);st.position.y=-.28;g.add(st);
+ for(let j=0;j<10;j++){const m=new THREE.Mesh(new THREE.CylinderGeometry(.34,.34,.1,24),new THREE.MeshStandardMaterial({color:col,metalness:.4,roughness:.5}));m.position.y=-.5-j*.115;g.add(m);dm.push(m)}
+ const q=new THREE.Mesh(new THREE.BoxGeometry(.6,.6,.6),new THREE.MeshStandardMaterial({color:0x445a80,emissive:0xffc857,emissiveIntensity:.25}));q.position.y=-.7;g.add(q);gBeam.add(g);return{g,dm,q}});
+const aR=arr(0xb57aff);gB.add(aR);
+const unk=k=>S.mod==='apply'&&CH&&!CH.done?CH.unk===k:false;
+function updB(dt){const acw=S.w1*S.d1+S.w2*S.d2,cw=S.w3*S.d3+S.w4*S.d4,tg=-.28*Math.tanh((cw-acw)/40);S.acw=acw;S.cw=cw;
+ if(!S.paused)for(let i=0;i<5;i++){const h=dt/5;S.bv+=(-70*(S.ba-tg)-3.2*S.bv)*h;S.ba+=S.bv*h}
+ gBeam.rotation.z=S.ba;
+ KEYS.forEach((k,i)=>{const w=S[k[0]],d=S[k[1]],L=LD[i],uw=unk(k[0]);L.g.visible=w>0||uw;L.g.position.set((i<2?-1:1)*d*.1,0,i%2?.2:-.2);L.g.rotation.z=-S.ba;L.dm.forEach((m,j)=>m.visible=!uw&&j<w);L.q.visible=uw});
+ const W=S.w1+S.w2+S.w3+S.w4,len=.4+W*.06;aR.visible=SHOW.R&&W>0&&!(S.mod==='apply'&&CH&&!CH.done);aR.position.set(0,-.1-len,.55);aR.setDirection(V3(0,1,0));aR.setLength(len,.25,.15)}
+/* ===== 3. centre of gravity of a lamina ===== */
+const SH={irr:{n:'Irregular',poly:[[-2,-1.5],[1.8,-2],[2.2,.3],[.8,2.2],[-1.4,1.6]],pins:[[-1.6,-1.15],[1.5,-1.6],[.6,1.75]]},
+ L:{n:'L-shape',poly:[[-2,-2],[2,-2],[2,-1],[-1,-1],[-1,2],[-2,2]],pins:[[-1.5,1.6],[1.5,-1.5],[-1.5,-1.5]]},
+ hole:{n:'With a hole',poly:[[-2,-1.6],[2,-1.6],[2,1.6],[-2,1.6]],hole:{c:[.2,.1],r:.8},pins:[[-1.6,1.2],[1.6,1.2],[1.5,-1.2]]}};
+function cgOf(sh){let A=0,cx=0,cy=0;const p=sh.poly;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],cr=a[0]*b[1]-b[0]*a[1];A+=cr;cx+=(a[0]+b[0])*cr;cy+=(a[1]+b[1])*cr}A/=2;cx/=6*A;cy/=6*A;A=Math.abs(A);
+ if(sh.hole){const h=sh.hole,ha=Math.PI*h.r*h.r,t=A-ha;cx=(cx*A-h.c[0]*ha)/t;cy=(cy*A-h.c[1]*ha)/t}return[cx,cy]}
+const inPoly=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
+const inMat=(sh,g)=>inPoly(sh.poly,g[0],g[1])&&!(sh.hole&&Math.hypot(g[0]-sh.hole.c[0],g[1]-sh.hole.c[1])<sh.hole.r);
+bx(11,8,.15,new THREE.MeshStandardMaterial({color:0x4a3a2a,roughness:1}),0,.9,-.5,gC);
+const gLam=new THREE.Group();gLam.position.set(0,3.4,0);gC.add(gLam);
+const pinM=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.5,12),metal);pinM.rotation.x=Math.PI/2;pinM.position.set(0,3.4,.12);gC.add(pinM);
+const plumb=lin(0xffffff,false);gC.add(plumb);setLine(plumb,V3(0,3.4,.3),V3(0,-2.9,.3));const bob=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),metal);bob.position.set(0,-3,.3);gC.add(bob);
+let lamM=null,gLines=null,pinMs=[];const cgM=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),new THREE.MeshBasicMaterial({color:0xff5e72})),estM=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0x4dffa0}));
+function buildLam(){if(lamM){gLam.remove(lamM);lamM.geometry.dispose()}const sh=SH[S.sh],s=new THREE.Shape();sh.poly.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));
+ if(sh.hole){const h=new THREE.Path();h.absarc(sh.hole.c[0],sh.hole.c[1],sh.hole.r,0,6.2832,true);s.holes.push(h)}
+ lamM=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.1,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0xe8c26a,roughness:.8,side:THREE.DoubleSide}));lamM.geometry.translate(0,0,-.05);gLam.add(lamM);
+ gLines=new THREE.Group();lamM.add(gLines);pinMs=sh.pins.map(p=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.1,16),new THREE.MeshBasicMaterial({color:0x222222}));m.position.set(p[0],p[1],.07);lamM.add(m);return m});
+ lamM.add(cgM,estM);cgM.position.set(...cgOf(sh),.12);S.G=cgOf(sh);S.lines={};S.est=null;S.th=0;S.tv=0;pinPick(0)}
+function pinPick(i){S.pin=i;const P=SH[S.sh].pins[i],G=S.G,tt=-Math.PI/2-Math.atan2(G[1]-P[1],G[0]-P[0]);let df=tt-S.th;df-=6.2832*Math.round(df/6.2832);S.tt=S.th+df;pinMs.forEach((m,j)=>m.material.color.set(j===i?0xff9f1c:0x222222))}
+function buildLines(){while(gLines.children.length)gLines.remove(gLines.children[0]);const ks=Object.keys(S.lines);ks.forEach(k=>{const l=S.lines[k],ln=lin(0x1a1a1a,false);setLine(ln,V3(l.p[0],l.p[1],.07),V3(l.p[0]+l.d[0]*6,l.p[1]+l.d[1]*6,.07));gLines.add(ln)});
+ S.est=null;if(ks.length>=2){const a=S.lines[ks[0]],b=S.lines[ks[1]],cr=a.d[0]*b.d[1]-a.d[1]*b.d[0];if(Math.abs(cr)>.02){const t=((b.p[0]-a.p[0])*b.d[1]-(b.p[1]-a.p[1])*b.d[0])/cr;S.est=[a.p[0]+t*a.d[0],a.p[1]+t*a.d[1]]}}}
+function updC(dt){const P=SH[S.sh].pins[S.pin];if(!S.paused)for(let i=0;i<5;i++){const h=dt/5;S.tv+=(-28*(S.th-S.tt)-1.4*S.tv)*h;S.th+=S.tv*h}
+ gLam.rotation.z=S.th;lamM.position.set(-P[0],-P[1],0);S.settled=Math.abs(S.th-S.tt)<.012&&Math.abs(S.tv)<.05;cgM.visible=SHOW.G;estM.visible=!!S.est;if(S.est)estM.position.set(S.est[0],S.est[1],.12)}
+/* ===== 4. stability on a slope ===== */
+const gPl=new THREE.Group();gPl.position.set(-3.5,-2,0);gS.add(gPl);const woodTex=(()=>{const cv=document.createElement('canvas');cv.width=512;cv.height=256;const x=cv.getContext('2d');x.fillStyle='#6b4428';x.fillRect(0,0,512,256);
+ for(let i=0;i<110;i++){const y=Math.random()*256;x.strokeStyle=Math.random()<.5?'rgba(40,22,10,.38)':'rgba(170,118,70,.32)';x.lineWidth=.6+Math.random()*2.2;x.beginPath();x.moveTo(0,y);for(let s=0;s<=512;s+=32)x.lineTo(s,y+Math.sin(s*.02+i)*3);x.stroke()}
+ return new THREE.CanvasTexture(cv)})();
+bx(6,.25,2.4,new THREE.MeshStandardMaterial({map:woodTex,roughness:.85}),3,-.125,0,gPl);bx(.5,.7,2.6,metal,-3.75,-2.35,0,gS);
+const tipG=new THREE.Group(),ob=new THREE.Group();gPl.add(tipG);tipG.add(ob);
+const cgS=new THREE.Mesh(new THREE.SphereGeometry(.1,14,10),new THREE.MeshBasicMaterial({color:0xff5e72})),eL=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:0xffc857})),eR=eL.clone(),wline=lin(0xff5e72,true),land=eL.clone();ob.add(cgS,eL,eR);gS.add(wline,land);
+const GL={stem:{n:'Stem glass',r:.65,prof:[[.001,0],[.65,0],[.65,.08],[.1,.2],[.1,1.2],[.55,1.5],[.62,2.8],[.55,3]],parts:[[3,.05],[1,.7],[2,2.2]],liq:[6,2.1,.5,1.2]},
+ thick:{n:'Thick-base glass',r:.8,prof:[[.001,0],[.8,0],[.8,2.8],[.72,2.8],[.72,.6],[.001,.6]],parts:[[6,.3],[3,1.7]],liq:[8,1.55,.68,1.9]},
+ wide:{n:'Wide-base glass',r:1.3,prof:[[.001,0],[1.3,0],[1.3,.15],[.45,.5],[.5,2.8]],parts:[[5,.1],[2,1.6]],liq:[7,1.5,.42,2]}};
+let glassM=null,liqM=null;
+function buildObj(){if(glassM){ob.remove(glassM,liqM);glassM.geometry.dispose();liqM.geometry.dispose()}const P=GL[S.so];
+ glassM=new THREE.Mesh(new THREE.LatheGeometry(P.prof.map(p=>new THREE.Vector2(p[0],p[1])),40),new THREE.MeshStandardMaterial({color:0x9fd8ff,transparent:true,opacity:.5,side:THREE.DoubleSide,roughness:.2}));
+ liqM=new THREE.Mesh(new THREE.CylinderGeometry(P.liq[2],P.liq[2],P.liq[3],32),new THREE.MeshStandardMaterial({color:0x2a8fe0,transparent:true,opacity:.75}));liqM.position.y=P.liq[1];ob.add(glassM,liqM);
+ eL.position.set(-P.r,0,0);eR.position.set(P.r,0,0);S.top=false;S.ph=0;S.tvv=0}
+const hgOf=()=>{const P=GL[S.so],a=P.parts.concat(S.fill?[[P.liq[0],P.liq[1]]]:[]);return a.reduce((s,p)=>s+p[0]*p[1],0)/a.reduce((s,p)=>s+p[0],0)};
+function updS(dt){const P=GL[S.so],a=S.al*Math.PI/180,hg=hgOf(),ac=Math.atan(P.r/hg);S.ac=ac*180/Math.PI;S.hg=hg;liqM.visible=!!S.fill;cgS.position.set(0,hg,0);
+ gPl.rotation.z=a;if(!S.top&&a>ac+.002){S.top=true;S.tvv=0}if(S.top&&!S.paused){S.tvv+=12*dt;S.ph=Math.min(1.5708,S.ph+S.tvv*dt)}
+ tipG.position.set(3-P.r,0,0);ob.position.x=P.r;tipG.rotation.z=S.ph;scene.updateMatrixWorld();
+ const c=cgS.getWorldPosition(V3(0,0,0)),l=eL.getWorldPosition(V3(0,0,0)),r=eR.getWorldPosition(V3(0,0,0)),yl=-2+(c.x+3.5)*Math.tan(a);
+ setLine(wline,c,V3(c.x,yl,0));land.position.set(c.x,yl,0);S.inside=c.x>=Math.min(l.x,r.x)-1e-6&&c.x<=Math.max(l.x,r.x)+1e-6}
+/* ---------- tabs: info + controls ---------- */
+const sl=(k,lab,min,max,st,u)=>'<span class="sw">'+lab+' <input type="range" data-s="'+k+'" data-u="'+u+'" min="'+min+'" max="'+max+'" step="'+st+'" value="'+S[k]+'"><span id="lbl-'+k+'" style="min-width:48px;color:var(--amber)">'+S[k]+' '+u+'</span></span>';
+const seg=(a,v,t,on)=>'<button class="btn'+(on?' on':'')+'" data-a="'+a+'" data-v="'+v+'">'+t+'</button>';
+const chk=(k,t)=>'<label class="vchk"><input type="checkbox" data-vec="'+k+'" style="accent-color:'+VC[k]+'"'+(SHOW[k]?' checked':'')+'>'+t+'</label>';
+const note=t=>'<div class="note-box" style="margin-top:8px">'+t+'</div>',SEP='<span class="sep"></span>';
+const bsl=()=>sl('w1','◀ A',0,10,1,'N')+sl('d1','at',0,50,5,'cm')+sl('w2','◀ B',0,10,1,'N')+sl('d2','at',0,50,5,'cm')+SEP+sl('w3','A ▶',0,10,1,'N')+sl('d3','at',0,50,5,'cm')+sl('w4','B ▶',0,10,1,'N')+sl('d4','at',0,50,5,'cm');
+const M={
+mom:{info:'<h3>Moment of a force</h3><p>The <b>moment</b> is the <b>turning effect</b> of a force about a <b>pivot</b>. Doors, spanners, see-saws and cranes all depend on it.</p><p><b>moment = force × perpendicular distance from the pivot</b><br>(N m)</p><p>Raise the <b>force</b> or the <b>distance</b>: the moment grows and the nut turns faster. Tilt the force and the <b>perpendicular distance</b> (green) shrinks, so the turning effect drops.</p>',
+ ctrl:()=>sl('mF','Force',0,50,1,'N')+sl('mD','Distance',0,30,1,'cm')+sl('mT','Tilt of force',0,80,5,'°')},
+beam:{info:'<h3>Principle of moments · Lab 6</h3><p>A metre rule balances on a pivot at 50 cm. Hang loads on both sides (each disc = 1 N).</p><p><span class="step-tag">1</span> Set loads and distances.</p><p><span class="step-tag">2</span> Find a combination that <b>balances</b>.</p><p><span class="step-tag">3</span> Press <span class="step-tag">Record</span> and compare the two totals.</p><p>In equilibrium: <b>sum of anticlockwise moments = sum of clockwise moments</b>, and the pivot pushes up with a force equal to the total weight.</p>',
+ ctrl:()=>bsl()+'<button class="btn green" data-a="rec">● Record</button><button class="btn" data-a="clr">Clear table</button>'},
+cg:{info:'<h3>Centre of gravity · Lab 7</h3><p>The <b>centre of gravity</b> is the point where all the weight seems to act.</p><p><span class="step-tag">1</span> Hang the lamina from hole A and wait until it stops swinging.</p><p><span class="step-tag">2</span> Press <span class="step-tag">Mark plumb line</span> to draw the vertical line.</p><p><span class="step-tag">3</span> Repeat from holes B and C. The lines <b>cross at the CG</b>.</p><p>Try the L-shape and the lamina with a hole: the CG can be in <b>empty space</b>!</p>',
+ ctrl:()=>['irr','L','hole'].map(k=>seg('sh',k,SH[k].n,S.sh===k)).join('')+SEP+[0,1,2].map(i=>seg('pin',i,'Hole '+'ABC'[i],S.pin===i)).join('')+'<button class="btn green" data-a="mark">✎ Mark plumb line</button><button class="btn" data-a="cl">Clear lines</button>'},
+stab:{info:'<h3>Stability · Lab 7</h3><p>An object is <b>stable</b> while the line of action of its weight (from the <b>CG</b>) falls <b>inside its base</b>.</p><p>Tilt the slope. When the red line leaves the base, the glass <b>tips over</b>.</p><p>A <b>wide base</b> and a <b>low CG</b> make an object more stable. Compare the three glasses, empty and full: how does the tipping angle change?</p>',
+ ctrl:()=>Object.keys(GL).map(k=>seg('so',k,GL[k].n,S.so===k)).join('')+SEP+seg('fill',0,'Empty',!S.fill)+seg('fill',1,'Full',!!S.fill)+SEP+sl('al','Slope',0,75,1,'°')+'<button class="btn amber" data-a="up">Stand it up</button>'},
+apply:{info:'<h3>Solving moment problems</h3><p><b>moment = F × d</b> (distance perpendicular to the force)</p><p>Balanced beam: <b>clockwise total = anticlockwise total</b>.</p><p>Watch the units: for N m, change cm to m (÷ 100). For beam balance, N cm on both sides is fine.</p><p>Type your answer and press <span class="step-tag">Check</span>; the beam then shows the true values.</p>',
+ ctrl:()=>'<button class="btn green" data-a="next">↻ New question</button>'},quiz:{}};
+/* ---------- readings ---------- */
+const recTable=()=>S.rec.length?'<table class="tb"><tr><th>#</th><th>ACW</th><th>CW</th><th>diff</th></tr>'+S.rec.map((r,i)=>'<tr><td>'+(i+1)+'</td><td>'+r.a+'</td><td>'+r.c+'</td><td>'+(r.a?(Math.abs(r.a-r.c)/Math.max(r.a,r.c)*100).toFixed(0):'—')+'%</td></tr>').join('')+'</table>':note('Balance the rule, then press <b>Record</b>. Totals are in N cm.');
+function beamRows(){const A=S.mod==='apply'&&CH&&!CH.done?CH.unk:'',q=(k,t)=>A===k?'?':t,r=[],net=S.cw-S.acw,W=S.w1+S.w2+S.w3+S.w4;
+ KEYS.forEach((k,i)=>{const w=S[k[0]],d=S[k[1]];if(w>0||A===k[0])r.push([(i<2?'⟲ ':'⟳ ')+q(k[0],w)+' N × '+q(k[1],d)+' cm',A===k[0]||A===k[1]?'?':w*d+' N cm',i<2?'blue':'amber'])});
+ r.push(['Anticlockwise total',S.acw+' N cm','blue'],['Clockwise total',A?'?':S.cw+' N cm','amber']);
+ if(!A){r.push(['Net moment',net?Math.abs(net)+' N cm '+(net>0?'⟳':'⟲'):'0','violet'],[chk('R','Pivot force R (up)'),W+' N','violet'],['State',net?(net>0?'tips clockwise':'tips anticlockwise'):'in equilibrium',net?'amber':'green']);
+  if(!net)r.push(note('<b>No resultant force</b> (R = total weight) and <b>no resultant moment</b>: equilibrium.'))}
+ if(S.mod==='beam')r.push(recTable());else r.push(note('Use <b>moment = F × d</b>.'));return r}
+function hudRows(){
+ if(S.mod==='mom'){const F=S.mF,d=S.mD;return [['Force F',F+' N','amber'],['Distance along spanner',d+' cm','blue'],['Tilt of force',S.mT+'°','blue'],['Perpendicular distance',S.mdp.toFixed(1)+' cm','green'],[chk('F','Moment = F × d⊥'),S.mM.toFixed(2)+' N m','violet'],['Turning','clockwise',S.mM>0?'amber':'green'],note('Double the force or the perpendicular distance → <b>double the moment</b>.')]}
+ if(S.mod==='cg'){const sh=SH[S.sh],n=Object.keys(S.lines).length,e=S.est;return [['Lamina',sh.n,'blue'],['Hanging from','hole '+'ABC'[S.pin],'amber'],['Plumb lines drawn',n+' / 3','green'],['Lines cross at',e?(e[0]*5).toFixed(1)+', '+(e[1]*5).toFixed(1)+' cm':'—','green'],[chk('G','Reveal true CG'),SHOW.G?(S.G[0]*5).toFixed(1)+', '+(S.G[1]*5).toFixed(1)+' cm':'hidden','violet'],['CG lies',SHOW.G?(inMat(sh,S.G)?'in the material':'in empty space'):'?','violet'],note('The weight acts through the CG, so the lamina hangs with the CG <b>directly below</b> the pin.')]}
+ if(S.mod==='stab'){const P=GL[S.so];return [['Object',P.n,'blue'],['Contents',S.fill?'full':'empty','blue'],['Base half-width',(P.r*5).toFixed(1)+' cm','green'],['CG height',(S.hg*5).toFixed(1)+' cm','amber'],['Tips over at',S.ac.toFixed(0)+'°','violet'],['Slope now',S.al+'°','blue'],['Weight line',S.top?'toppled':S.inside?'inside base':'outside base',S.top?'amber':'green'],note(S.top?'The line of action went <b>beyond the edge of the base</b>: it tipped over.':'Stable while the line of action stays <b>inside the base</b>.')]}
+ return beamRows()}
+/* ---------- labels ---------- */
+const lbl=(t,v,col,dx,dy,f)=>{const p=v.clone().project(cam),x=(p.x+1)/2*lc.width,y=(1-p.y)/2*lc.height;lctx.font=f||'700 11px "Space Mono",monospace';lctx.fillStyle=col;lctx.fillText(t,x+(dx||6),y+(dy||-6))};
+function drawLabels(){lctx.clearRect(0,0,lc.width,lc.height);const sm='9px "Space Mono",monospace';
+ if(S.mod==='mom'){for(let c=0;c<=30;c+=10)lbl(c,spn.localToWorld(V3(c*.1,-.1,.5)),'rgba(200,215,255,.7)',-6,12,sm);lbl('pivot',V3(0,0,0),'#ff8a98',-34,-16);if(aF.visible){lbl('F = '+S.mF+' N',aF.position,'#ffc857',8,-4)}lbl('d⊥',V3(S.mfoot.x/2,S.mfoot.y/2,.6),'#4dffa0',4,-6)}
+ else if(S.mod==='beam'||S.mod==='apply'){for(let c=-50;c<=50;c+=10)lbl(Math.abs(c),gBeam.localToWorld(V3(c*.1,.1,.3)),'rgba(60,40,10,.9)',-6,-4,sm);lbl('pivot',V3(0,-1.9,.5),'#ff8a98',-16,14);
+  KEYS.forEach((k,i)=>{const w=S[k[0]],d=S[k[1]];if(!LD[i].g.visible)return;const u=unk(k[0]),ud=unk(k[1]);lbl((u?'?':w)+' N',LD[i].g.localToWorld(V3(0,-.65-(u?.4:w*.115),0)),i<2?'#5bc8ff':'#ffc857',-12,10);lbl((ud?'?':d)+' cm',gBeam.localToWorld(V3((i<2?-1:1)*d*.1,.14,0)),'#e8eef8',-16,-8,sm)})}
+ else if(S.mod==='cg'){SH[S.sh].pins.forEach((p,i)=>lbl('ABC'[i],lamM.localToWorld(V3(p[0],p[1],.1)),'#ffc857',8,-8));lbl('plumb line',V3(0,-2.9,.3),'#fff',12,4);if(S.est)lbl('CG?',lamM.localToWorld(V3(S.est[0],S.est[1],.1)),'#4dffa0',10,-8);if(SHOW.G)lbl('CG',lamM.localToWorld(V3(S.G[0],S.G[1],.1)),'#ff5e72',10,14)}
+ else if(S.mod==='stab'){lbl('CG',cgS.getWorldPosition(V3(0,0,0)),'#ff5e72',10,-6);lbl('weight',land.position,'#ff5e72',8,16);lbl(S.al+'°',V3(-3.5+1.3,-1.8,0),'#ffc857',0,-10)}}
+/* ---------- challenge ---------- */
+function chNew(){const t=rnd(3);Object.assign(S,{w1:0,d1:10,w2:0,d2:10,w3:0,d3:10,w4:0,d4:10,ba:0,bv:0});let c;
+ if(t===0){const w=2+rnd(9),d=10+5*rnd(9);S.w3=w;S.d3=d;c={unk:'m',ans:w*d/100,unit:'N m',p:'A weight of <b>'+w+' N</b> hangs <b>'+d+' cm</b> from the pivot of a rule. Calculate its moment about the pivot in <b>N m</b>.',ws:'moment = F × d = '+w+' × '+d/100+' m = '+w*d/100+' N m'}}
+ else if(t===1){let w1,d1,m,cand;do{w1=2+rnd(4);d1=10+5*rnd(7);m=w1*d1;cand=[];for(let w=1;w<=10;w++)if(m%w===0&&(m/w)%5===0&&m/w<=50)cand.push(w)}while(!cand.length);const w3=cand[rnd(cand.length)],d3=m/w3;Object.assign(S,{w1,d1,w3,d3:5});
+  c={unk:'d3',tr:{d3},ans:d3,unit:'cm',p:'The rule balances. On the left a <b>'+w1+' N</b> load is <b>'+d1+' cm</b> from the pivot. On the right a <b>'+w3+' N</b> load is placed at distance <b>d</b>. Find <b>d</b>.',ws:'anticlockwise = '+w1+' × '+d1+' = '+m+' N cm, so d = '+m+' ÷ '+w3+' = '+d3+' cm'}}
+ else{let w1,d1,w2,d2,m,cand;do{w1=1+rnd(5);d1=10+5*rnd(7);w2=1+rnd(4);d2=10+5*rnd(7);m=w1*d1+w2*d2;cand=[];for(let d=5;d<=50;d+=5)if(m%d===0&&m/d>=1&&m/d<=10)cand.push(d)}while(!cand.length);const d3=cand[rnd(cand.length)],w3=m/d3;Object.assign(S,{w1,d1,w2,d2,d3,w3:0});
+  c={unk:'w3',tr:{w3},ans:w3,unit:'N',p:'The rule balances. On the left: <b>'+w1+' N at '+d1+' cm</b> and <b>'+w2+' N at '+d2+' cm</b>. On the right a load <b>W</b> hangs at <b>'+d3+' cm</b>. Find <b>W</b>.',ws:'anticlockwise = '+w1*d1+' + '+w2*d2+' = '+m+' N cm, so W = '+m+' ÷ '+d3+' = '+w3+' N'}}
+ CH=Object.assign(c,{done:false});if(t===0)CH.tr={};$('chal-prompt').innerHTML=c.p;$('chal-unit').textContent=c.unit;$('chal-in').value='';$('chal-in').disabled=$('chal-ok').disabled=false;$('chal-result').className='';$('chal-result').textContent='';$('chal-score').textContent='Score '+chScore+' / '+chN;lastHud=''}
+function chCheck(){if(!CH||CH.done)return;const v=parseFloat($('chal-in').value);if(isNaN(v))return;CH.done=true;chN++;const ok=Math.abs(v-CH.ans)<=Math.abs(CH.ans)*.03;if(ok)chScore++;Object.assign(S,CH.tr);
+ const r=$('chal-result');r.className=ok?'pass':'fail';r.textContent=(ok?'Correct! ':'Not quite. ')+CH.ws;$('chal-in').disabled=$('chal-ok').disabled=true;$('chal-score').textContent='Score '+chScore+' / '+chN;lastHud=''}
+$('chal-ok').onclick=chCheck;$('chal-in').addEventListener('keydown',e=>{if(e.key==='Enter')chCheck()});
+/* ---------- controls ---------- */
+const ctl=()=>{$('ctrlbody').innerHTML=M[S.mod].ctrl()};
+$('controls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!b.dataset.a)return;const a=b.dataset.a,v=b.dataset.v;
+ if(a==='rec'){S.rec.push({a:S.acw,c:S.cw});if(S.rec.length>10)S.rec.shift()}else if(a==='clr')S.rec=[];
+ else if(a==='sh'){S.sh=v;buildLam()}else if(a==='pin')pinPick(+v);
+ else if(a==='mark'){if(S.settled){S.lines[S.pin]={p:SH[S.sh].pins[S.pin],d:[-Math.sin(S.tt),-Math.cos(S.tt)]};buildLines()}}
+ else if(a==='cl'){S.lines={};buildLines()}
+ else if(a==='so'){S.so=v;buildObj()}else if(a==='fill'){S.fill=+v;S.top=false;S.ph=0}else if(a==='up'){S.top=false;S.ph=0;S.tvv=0}
+ else if(a==='next'){chNew();return}
+ ctl();lastHud=''});
+$('controls').addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('lbl-'+k).textContent=S[k]+' '+e.target.dataset.u;if(k==='al'){S.top&&S.al<S.ac&&0}lastHud=''});
+$('hudBody').addEventListener('change',e=>{const k=e.target.dataset.vec;if(k)SHOW[k]=e.target.checked});
+const OV={mom:[.2,.08,12.5,1.2,0],beam:[.25,.12,14.5,0,-.5],apply:[.25,.12,14.5,0,-.5],cg:[.1,.04,13.5,0,.9],stab:[.12,.08,13,0,.2]};
+function setMod(id){S.mod=id;document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('on',b.dataset.mod===id));
+ const q=id==='quiz';['infoPanel','rightCol','controls','hint','viewBar'].forEach(i=>$(i).style.display=q?'none':'');$('quiz').style.display=q?'flex':'none';$('chal').classList.toggle('show',id==='apply');$('view2d').style.display='none';
+ gM.visible=id==='mom';gB.visible=id==='beam'||id==='apply';gC.visible=id==='cg';gS.visible=id==='stab';
+ if(q){qzStart();lctx.clearRect(0,0,lc.width,lc.height);return}
+ if(id==='beam')Object.assign(S,{w1:4,d1:20,w2:0,d2:10,w3:2,d3:30,w4:0,d4:10,ba:0,bv:0});
+ if(id==='cg')buildLam();if(id==='stab'){S.al=0;buildObj()}
+ $('info').innerHTML=M[id].info;ctl();if(id==='apply')chNew();
+ setPause(false);camAnim=null;topOn=false;setViewBtn();const o=OV[id];orb.theta=o[0];orb.phi=o[1];orb.radius=o[2];orb.cx=o[3];orb.cy=o[4];applyOrbit();lastHud=''}
+document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>setMod(b.dataset.mod)));
+/* ---------- quiz data ---------- */
+const QZ={easy:[
+{k:'Moment',q:'The moment of a force is…',o:['a measure of its turning effect','the distance it moves an object','the time for which it acts','the weight of the object'],e:'The moment of a force measures its turning effect about a pivot.'},
+{k:'Unit',q:'Which is a correct unit for a moment?',o:['N m','N/m','N/kg','m/s'],e:'Moment = force × distance, so its unit is the newton metre (N m).'},
+{k:'Pivot',q:'The fixed point about which a lever turns is the…',o:['pivot (fulcrum)','lamina','load','plumb line'],e:'The pivot, also called the fulcrum, is the point the lever turns about.'},
+{k:'Examples',q:'Which of these depends on the turning effect of a force?',o:['Opening a door by its handle','Dropping a ball','Boiling water','Stretching a spring'],e:'Pushing a door handle turns the door about its hinges: a moment.'}],
+medium:[
+{k:'Formula',q:'Moment of a force =',o:['force × perpendicular distance from the pivot','force ÷ distance','force + distance','mass × speed'],e:'Moment = force × perpendicular distance from the pivot.'},
+{k:'Calculation',q:'A 20 N force acts at right angles to a spanner, 0.3 m from the nut. What is the moment?',o:['6 N m','60 N m','0.015 N m','23 N m'],e:'Moment = 20 × 0.3 = 6 N m.'},
+{k:'Principle',q:'For an object in equilibrium, the principle of moments says that…',o:['the sum of clockwise moments = the sum of anticlockwise moments','clockwise forces = anticlockwise forces','all distances are equal','all weights are equal'],e:'Total clockwise moment equals total anticlockwise moment about the same point.'},
+{k:'Plumb line',q:'To find the centre of gravity of an irregular lamina you hang it from different holes and draw plumb lines. The CG is…',o:['where the lines cross','at the first hole','at the lowest edge','at the top corner'],e:'The weight acts through the CG, so each plumb line passes through it: the CG is where the lines cross.'}],
+advanced:[
+{k:'Balance',q:'A 4 N weight is 30 cm left of the pivot. Where must a 6 N weight go on the right to balance?',o:['20 cm','45 cm','5 cm','180 cm'],e:'4 × 30 = 120 N cm. Then 6 × d = 120, so d = 20 cm.'},
+{k:'Hole',q:'Where is the centre of gravity of a lamina with a hole in its middle?',o:['In the empty space at the centre','On the nearest edge','At the top','It has none'],e:'By symmetry the CG is at the centre, which is in the hole: the CG need not be in the material.'},
+{k:'Tipping',q:'When the line of action of the weight falls outside the base, the object…',o:['tips over','becomes more stable','stays the same','floats up'],e:'The weight then gives a moment about the edge of the base that topples the object.'},
+{k:'Stability',q:'Which glass is the most stable?',o:['Wide base and low centre of gravity','Narrow base and high centre of gravity','Narrow base and low centre of gravity','Wide base and high centre of gravity'],e:'A wide base and a low CG let the glass tilt much further before the weight line leaves the base.'}]};
+const QZ_LEVELS=[{key:'easy',label:'Easy',n:4,color:'#4dffa0'},{key:'medium',label:'Medium',n:4,color:'#ffc857'},{key:'advanced',label:'Advanced',n:4,color:'#ff5e72'}];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let qz;
+function qzStart(){const list=[];QZ_LEVELS.forEach(lv=>shuf(QZ[lv.key]).slice(0,lv.n).forEach((it,k)=>list.push({lv,pos:k+1,...it})));qz={list,i:0,score:0,missed:[],lvScore:{easy:0,medium:0,advanced:0}};qzShow()}
+function qzShow(){const box=$('quiz-box'),N=qz.list.length;
+ if(qz.i>=N){const miss=[...new Set(qz.missed)],pct=Math.round(qz.score/N*100);
+  const brk=QZ_LEVELS.map(lv=>{const p=Math.round(qz.lvScore[lv.key]/lv.n*100);return '<div class="qb-row"><span class="qb-name" style="color:'+lv.color+'">'+lv.label+'</span><span class="qb-bar"><i style="width:'+p+'%;background:'+lv.color+'"></i></span><span class="qb-val">'+p+'%</span></div>'}).join('');
+  box.innerHTML='<div class="qz-meta"><span>RESULT</span></div><div class="qz-score">'+pct+'%</div><p style="font-size:13px;line-height:1.7;margin-bottom:12px">'+(pct>=80?'Outstanding grasp! 🎉':pct>=50?'Good job! Review the sections and try again.':'Keep practising these concepts!')+'</p><div class="qz-break">'+brk+'</div><p style="font-size:13px;line-height:1.7;margin-bottom:12px">'+(miss.length?'Revise: <b style="color:var(--amber)">'+miss.join(', ')+'</b>':'<b style="color:var(--green)">Perfect: every concept secure!</b>')+'</p><button class="btn green" id="qz-retry">↻ Try again (new order)</button>';$('qz-retry').onclick=qzStart;return}
+ const Q=qz.list[qz.i],opts=shuf(Q.o.map((t,j)=>({t,ok:j===0})));
+ box.innerHTML='<div class="qz-meta"><span>QUESTION '+(qz.i+1)+' / '+N+'</span><span><span class="qz-level" style="color:'+Q.lv.color+';border-color:'+Q.lv.color+'">'+Q.lv.label+' '+Q.pos+'/'+Q.lv.n+'</span>'+Q.k+'</span></div><div class="qz-bar"><i style="width:'+qz.i/N*100+'%"></i></div><div class="qz-q"></div><div id="qz-opts"></div><div id="qz-fb"></div>';
+ box.querySelector('.qz-q').textContent=Q.q;const wrap=$('qz-opts');
+ opts.forEach(o=>{const b=document.createElement('button');b.className='qz-opt';b.textContent=o.t;
+  b.onclick=()=>{wrap.querySelectorAll('.qz-opt').forEach((x,i)=>{x.disabled=true;if(opts[i].ok)x.classList.add('ok')});
+   if(o.ok){qz.score++;qz.lvScore[Q.lv.key]++}else{b.classList.add('bad');qz.missed.push(Q.k)}
+   const fb=$('qz-fb');fb.innerHTML='<div class="qz-exp"><b>'+(o.ok?'Correct. ':'Not quite. ')+'</b></div><button class="btn green" id="qz-next">'+(qz.i+1>=N?'See result':'Next →')+'</button>';
+   fb.querySelector('.qz-exp').appendChild(document.createTextNode(Q.e));$('qz-next').onclick=()=>{qz.i++;qzShow()}};wrap.appendChild(b)})}
+/* ---------- smooth camera transitions (Top view) ---------- */
+let camAnim=null,topOn=false,savedView=null;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function flyTo(to,ms){const from={theta:orb.theta,phi:orb.phi,radius:orb.radius,cy:orb.cy};
+ let d=to.theta-from.theta;d=Math.atan2(Math.sin(d),Math.cos(d));to={theta:from.theta+d,phi:to.phi,radius:to.radius,cy:to.cy};
+ camAnim={from,to,t0:performance.now(),ms:ms||1000}}
+function stepCam(now){if(!camAnim)return false;const k=Math.min(1,(now-camAnim.t0)/camAnim.ms),e=ease(k),a=camAnim.from,b=camAnim.to;
+ ['theta','phi','radius','cy'].forEach(q=>orb[q]=a[q]+(b[q]-a[q])*e);applyOrbit();if(k>=1)camAnim=null;return true}
+canvas.addEventListener('pointerdown',()=>{camAnim=null});canvas.addEventListener('wheel',()=>{camAnim=null});
+const pb=document.createElement('button');
+function setPause(v){S.paused=v;pb.classList.toggle('on',v);pb.textContent=v?'\u25B6 RESUME':'\u23F8 PAUSE'}
+pb.addEventListener('click',()=>setPause(!S.paused));
+addEventListener('keydown',e=>{if(false&&S.mod!=='quiz'&&!/INPUT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)){e.preventDefault();setPause(!S.paused)}});
+const vb=$('viewBtn');
+function setViewBtn(){vb.classList.toggle('on',topOn);vb.textContent=topOn?'\u25A3 3D VIEW':'\u2B12 FRONT'}
+vb.addEventListener('click',()=>{
+ if(S.mod==='quiz')return;
+ if(!topOn){savedView={theta:orb.theta,phi:orb.phi,radius:orb.radius,cy:orb.cy};flyTo({theta:0,phi:.03,radius:14,cy:-.5},1100);topOn=true}
+ else{flyTo(savedView||{theta:.4,phi:.2,radius:13,cy:-.5},1100);topOn=false}
+ setViewBtn()});
+let last=performance.now(),lastR=0;
+function frame(ts){requestAnimationFrame(frame);const moving=stepCam(performance.now());if(!moving&&ts-lastR<33)return;lastR=ts;
+ const now=performance.now(),dt=Math.min(.1,(now-last)/1000);last=now;
+ if(S.mod==='quiz'){renderer.render(scene,cam);return}
+ ({mom:updM,beam:updB,apply:updB,cg:updC,stab:updS})[S.mod](dt);
+ const h=hudRows().map(r=>typeof r==='string'?r:'<div class="dr"><span class="dl">'+r[0]+'</span><span class="dv '+r[2]+'">'+r[1]+'</span></div>').join('');
+ if(h!==lastHud){$('hudBody').innerHTML=h;lastHud=h}
+ drawLabels();renderer.render(scene,cam)}
+setMod('mom');requestAnimationFrame(frame);
+
+</script>
+<script>
+(function(){
+ ['hud','view2d','infoPanel'].forEach(function(id){var el=document.getElementById(id);if(!el)return;
+  var h=el.querySelector('h2,#v2head');if(h)h.addEventListener('click',function(){el.classList.toggle('folded')})});
+ var c=document.getElementById('controls');if(c){var b=document.createElement('button');b.id='ctrlfold';b.textContent='\u25BE CONTROLS';
+  b.onclick=function(){c.classList.toggle('cfolded');b.textContent=(c.classList.contains('cfolded')?'\u25B8':'\u25BE')+' CONTROLS'};c.insertBefore(b,c.firstChild)}
+})();
+</script>
+
+<button id="qr-btn" title="Scan QR to open on another device" aria-label="Show QR code">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+    <rect x="5" y="5" width="3" height="3" fill="currentColor" stroke="none"/><rect x="16" y="5" width="3" height="3" fill="currentColor" stroke="none"/><rect x="5" y="16" width="3" height="3" fill="currentColor" stroke="none"/>
+    <path d="M14 14h2v2h-2z M18 14h3 M14 18h2 M18 18h3v3 M21 15v1"/><path d="M16 16h2"/>
+  </svg>
+</button>
+<div id="qr-modal">
+  <div id="qr-modal-box">
+    <button id="qr-modal-close">&#x2715;</button>
+    <h3>Open on device</h3>
+    <img id="qr-img" alt="QR code"/>
+    <p id="qr-url"></p>
+  </div>
+</div>
+<script>
+(function(){
+  const url = 'https://darawa-io.github.io/ARLABS/moment_lab.html';
+  const img = document.getElementById('qr-img');
+  img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=168x168&color=78b4ff&bgcolor=06080f&data=' + encodeURIComponent(url);
+  img.onerror = function(){ this.src = 'https://chart.googleapis.com/chart?chs=168x168&cht=qr&chl=' + encodeURIComponent(url); };
+  document.getElementById('qr-url').textContent = url;
+})();
+document.getElementById('qr-btn').addEventListener('click',()=>document.getElementById('qr-modal').classList.add('show'));
+document.getElementById('qr-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+document.getElementById('qr-modal-close').addEventListener('click',()=>document.getElementById('qr-modal').classList.remove('show'));
+</script>
+<button id="calc-btn" title="Calculator" aria-label="Open calculator" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="3.5" rx=".8"/>
+    <path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>
+  </svg>
+</button>
+<div id="calc-panel" role="dialog" aria-label="Calculator">
+  <div id="calc-head"><h2>🧮 CALCULATOR</h2><button id="calc-close" aria-label="Close calculator">✕</button></div>
+  <iframe id="calc-frame" title="Calculator" data-src="https://darawa-io.github.io/ARLABS/calculator.html" allow="clipboard-write"></iframe>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('calc-btn'),panel=document.getElementById('calc-panel'),
+      frame=document.getElementById('calc-frame'),head=document.getElementById('calc-head');
+  function setOpen(o){
+    panel.classList.toggle('show',o);btn.classList.toggle('on',o);btn.setAttribute('aria-expanded',o);
+    if(o&&!frame.src)frame.src=frame.dataset.src; /* load once, keeps state when closed */
+  }
+  btn.addEventListener('click',function(){setOpen(!panel.classList.contains('show'));});
+  document.getElementById('calc-close').addEventListener('click',function(){setOpen(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('show'))setOpen(false);});
+  /* drag by header */
+  var sx,sy,ox,oy,dragging=false;
+  head.addEventListener('pointerdown',function(e){
+    if(e.target.id==='calc-close')return;
+    var r=panel.getBoundingClientRect();
+    panel.style.left=r.left+'px';panel.style.top=r.top+'px';panel.style.right='auto';panel.style.bottom='auto';
+    sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;dragging=true;panel.classList.add('drag');head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener('pointermove',function(e){
+    if(!dragging)return;
+    var x=ox+e.clientX-sx,y=oy+e.clientY-sy;
+    x=Math.max(0,Math.min(innerWidth-panel.offsetWidth,x));y=Math.max(0,Math.min(innerHeight-60,y));
+    panel.style.left=x+'px';panel.style.top=y+'px';
+  });
+  function end(){dragging=false;panel.classList.remove('drag');}
+  head.addEventListener('pointerup',end);head.addEventListener('pointercancel',end);
+})();
+</script>
+</body>
+</html>

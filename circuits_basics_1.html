@@ -1,0 +1,1712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Circuits Basics | PHY51 — Key Concept 7: Electrical Circuits</title>
+<link rel="icon" type="image/png" href="assets/logo1.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;700&display=swap');
+:root{--bg:#07090f;--surface:#0d1120;--border:rgba(180,200,255,0.12);--amber:#ffc857;--blue:#5bc8ff;--violet:#b57aff;--green:#4dffa0;--red:#ff5e72;--text:#ddeeff;--muted:rgba(180,210,255,0.55);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);font-family:'DM Sans',sans-serif;font-weight:300;overflow:hidden;height:100vh;width:100vw;color:var(--text);-webkit-tap-highlight-color:transparent;touch-action:none;}
+#mainCanvas{position:absolute;inset:0;z-index:1;touch-action:none;}
+#title{position:absolute;top:16px;left:16px;z-index:5;display:flex;align-items:center;gap:10px;}
+#title-logo{width:34px;height:37px;flex-shrink:0;opacity:0.82;}
+#title-text h1{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;color:#fff;letter-spacing:.5px;}
+#title-text p{font-size:9px;color:rgba(180,200,255,0.45);letter-spacing:1.5px;text-transform:uppercase;margin-top:3px;font-family:'Space Mono',monospace;}
+#tabs{position:absolute;top:16px;left:50%;transform:translateX(-50%);z-index:100;display:flex;gap:4px;background:rgba(10,14,28,0.92);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;padding:5px;max-width:min(780px,calc(100vw - 220px));overflow-x:auto;}
+#tabs::-webkit-scrollbar{height:4px;}
+.tab-btn{flex-shrink:0;padding:6px 10px;border-radius:9px;border:none;background:transparent;color:var(--muted);font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:0.5px;cursor:pointer;white-space:nowrap;transition:all .2s;}
+.tab-btn:hover{color:#fff;background:rgba(180,200,255,0.08);}
+.tab-btn.active{background:rgba(91,200,255,0.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(91,200,255,0.4);}
+#left-stack{position:absolute;top:66px;left:16px;z-index:12;display:flex;flex-direction:column;align-items:flex-start;gap:10px;max-height:calc(100vh - 82px);overflow-y:auto;}
+#caption{max-width:340px;flex-shrink:0;background:rgba(10,14,28,0.90);backdrop-filter:blur(16px);border:1px solid var(--border);border-radius:14px;padding:14px 16px;transition:all 0.3s ease;}
+#caption::-webkit-scrollbar{width:4px;}
+.caption-head{display:flex;justify-content:space-between;align-items:center;}
+#caption-kpi{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--green);text-transform:uppercase;margin-bottom:4px;}
+#caption-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:#fff;margin-bottom:8px;}
+#caption-text{font-size:11.5px;line-height:1.6;color:rgba(210,225,255,0.85);}
+#caption-text p{margin-bottom:10px;}
+#caption-text p:last-child{margin-bottom:0;}
+#caption-text b{color:#fff;}
+.btn-fold{background:none;border:none;color:var(--muted);cursor:pointer;font-family:'Space Mono',monospace;font-size:12px;padding:2px 6px;border-radius:4px;}
+.btn-fold:hover{color:#fff;background:rgba(180,200,255,0.1);}
+#caption.collapsed #caption-text{display:none;}
+#hud{position:absolute;top:16px;right:16px;background:rgba(10,14,28,0.92);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:18px;padding:16px;min-width:230px;z-index:10;}
+#hud h2{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;color:rgba(180,200,255,0.5);text-transform:uppercase;margin-bottom:12px;border-bottom:1px solid var(--border);padding-bottom:8px;}
+.dr{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;padding:5px 8px;border-radius:8px;background:rgba(180,200,255,0.04);gap:10px;}
+.dl{font-family:'Space Mono',monospace;font-size:10.5px;color:rgba(180,210,255,0.65);}
+.dv{font-family:'Space Mono',monospace;font-size:12px;font-weight:700;text-align:right;}
+#controls{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;background:rgba(10,14,28,0.92);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:26px;padding:9px 16px;z-index:10;flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 24px);}
+#scene-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;}
+.btn{padding:7px 14px;border-radius:20px;border:1px solid rgba(180,200,255,0.25);background:rgba(180,200,255,0.06);color:var(--blue);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;white-space:nowrap;outline:none;}
+.btn:hover{background:rgba(180,200,255,0.14);}
+.btn.on{background:rgba(91,200,255,0.2);border-color:var(--blue);color:#fff;}
+.btn.green{border-color:rgba(77,255,160,0.4);color:var(--green);background:rgba(77,255,160,0.06);}
+.btn.green.on{background:rgba(77,255,160,0.18);border-color:var(--green);color:#fff;}
+.btn.amber{border-color:rgba(255,200,87,0.4);color:var(--amber);background:rgba(255,200,87,0.06);}
+.btn.amber.on{background:rgba(255,200,87,0.22);border-color:var(--amber);color:#fff;}
+.btn:disabled{opacity:0.35;cursor:not-allowed;}
+.btn:disabled:hover{background:rgba(180,200,255,0.06);}
+.sep{width:1px;height:20px;background:var(--border);flex-shrink:0;}
+.sw{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10.5px;font-family:'Space Mono',monospace;white-space:nowrap;}
+select{background:rgba(180,200,255,0.08);border:1px solid rgba(180,200,255,0.3);color:var(--text);border-radius:8px;padding:5px 8px;font-family:'Space Mono',monospace;font-size:10.5px;outline:none;}
+select option{background:#0d1120;color:#fff;}
+input[type=range]{-webkit-appearance:none;height:4px;border-radius:2px;background:rgba(180,200,255,0.15);outline:none;cursor:pointer;width:100px;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:var(--violet);cursor:pointer;box-shadow:0 0 8px rgba(181,122,255,0.6);}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--violet);border:none;cursor:pointer;}
+.chk{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:10.5px;font-family:'Space Mono',monospace;white-space:nowrap;cursor:pointer;user-select:none;}
+#hint{position:absolute;bottom:66px;left:50%;transform:translateX(-50%);font-size:9px;color:rgba(180,200,255,0.25);letter-spacing:1px;pointer-events:none;font-family:'Space Mono',monospace;z-index:10;white-space:nowrap;}
+#challenge-wrap{position:absolute;bottom:76px;left:50%;transform:translateX(-50%);z-index:15;display:none;width:min(620px,calc(100vw - 24px));}
+#challenge-wrap.show{display:block;}
+#challenge-wrap.s5-pos{top:66px;left:16px;bottom:auto;transform:none;width:340px;max-height:min(480px,calc(100vh - 160px));overflow-y:auto;}
+#challenge-bar{background:rgba(10,14,28,0.96);backdrop-filter:blur(22px);border:1px solid rgba(255,200,87,0.4);border-radius:18px;padding:14px 18px;box-shadow:0 10px 30px rgba(0,0,0,0.5);}
+#chal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;border-bottom:1px solid rgba(255,200,87,0.2);padding-bottom:6px;}
+#chal-head span{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--amber);text-transform:uppercase;font-weight:700;}
+#chal-score{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--green);}
+#chal-prompt{font-size:12px;line-height:1.5;color:var(--text);margin-bottom:10px;}
+#challenge-wrap.collapsed #chal-body, #challenge-wrap.collapsed #chal-prompt, #challenge-wrap.collapsed #chal-actions, #challenge-wrap.collapsed #chal-result {display:none;}
+.chal-inputs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+@media (max-width:520px){ .chal-inputs-grid{grid-template-columns:1fr;} }
+.chal-field{display:flex;flex-direction:column;gap:4px;}
+.chal-field label{font-size:10px;font-family:'Space Mono',monospace;color:var(--muted);}
+.chal-input,.chal-select{background:rgba(180,200,255,0.08);border:1px solid rgba(180,200,255,0.3);color:var(--text);border-radius:8px;padding:6px 10px;font-family:'Space Mono',monospace;font-size:11.5px;outline:none;width:100%;}
+.chal-input:focus,.chal-select:focus{border-color:var(--blue);box-shadow:0 0 6px rgba(91,200,255,0.4);}
+.chal-input:disabled,.chal-select:disabled{opacity:0.45;cursor:not-allowed;background:rgba(0,0,0,0.3);}
+.chal-select option{background:#0d1120;color:#fff;}
+#chal-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px;}
+#chal-result{font-size:11.5px;line-height:1.5;margin-top:8px;padding:8px 12px;border-radius:10px;display:none;}
+#chal-result.pass{display:block;background:rgba(77,255,160,0.12);color:var(--green);border:1px solid rgba(77,255,160,0.35);}
+#chal-result.fail{display:block;background:rgba(255,94,114,0.12);color:var(--red);border:1px solid rgba(255,94,114,0.35);}
+#quiz-section{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:8;background:rgba(9,11,22,.98);border:1px solid rgba(180,120,255,.3);border-radius:20px;padding:26px;text-align:left;max-width:480px;width:min(480px,calc(100vw - 32px));max-height:min(560px,calc(100vh - 160px));overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+#quiz-section.show{display:block;}
+#quiz-section h3{font-family:'Syne',sans-serif;font-size:18px;color:#fff;margin-bottom:4px;}
+#quiz-progress{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:1px;margin-bottom:16px;}
+#quiz-kpi{display:inline-block;font-family:'Space Mono',monospace;font-size:9px;color:var(--violet);border:1px solid rgba(181,122,255,.4);border-radius:8px;padding:2px 7px;margin-bottom:10px;}
+#quiz-question{font-size:14.5px;line-height:1.6;color:var(--text);margin-bottom:14px;}
+#quiz-options{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.quiz-opt{text-align:left;padding:10px 14px;border-radius:12px;border:1px solid rgba(180,200,255,0.2);background:rgba(180,200,255,0.05);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .15s;}
+.quiz-opt:hover{background:rgba(180,200,255,0.12);}
+.quiz-opt.correct{background:rgba(77,255,160,0.2);border-color:var(--green);}
+.quiz-opt.wrong{background:rgba(255,94,114,0.2);border-color:var(--red);}
+#quiz-explain{font-size:12px;line-height:1.55;color:rgba(200,215,255,0.75);background:rgba(180,200,255,0.05);border-radius:10px;padding:10px 12px;display:none;margin-bottom:12px;}
+#quiz-next{display:none;}
+#quiz-final{display:none;text-align:center;}
+#quiz-final h2{font-family:'Syne',sans-serif;font-size:26px;color:#fff;margin-bottom:8px;}
+#quiz-final p{font-size:13px;color:var(--muted);margin-bottom:16px;}
+#qr-btn{position:fixed;bottom:20px;right:20px;width:40px;height:40px;border-radius:11px;border:1px solid rgba(120,180,255,.25);background:rgba(6,8,20,.92);backdrop-filter:blur(14px);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:200;transition:all .2s;color:rgba(120,180,255,.55);}
+#qr-btn:hover{border-color:rgba(120,180,255,.55);background:rgba(120,180,255,.14);color:#78b4ff;}
+#qr-btn svg{width:20px;height:20px;}
+#qr-modal{display:none;position:fixed;inset:0;z-index:300;background:rgba(4,8,20,.78);backdrop-filter:blur(10px);align-items:center;justify-content:center;}
+#qr-modal.show{display:flex;}
+#qr-modal-box{background:rgba(6,10,22,.97);border:1px solid rgba(120,180,255,.3);border-radius:20px;padding:26px 24px 22px;text-align:center;position:relative;max-width:270px;width:90%;}
+#qr-modal-box h3{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:3px;color:rgba(120,180,255,.5);text-transform:uppercase;margin-bottom:14px;}
+#qr-modal-box img{width:168px;height:168px;border-radius:10px;border:2px solid rgba(120,180,255,.2);display:block;margin:0 auto 14px;}
+#qr-modal-box p{font-family:'Space Mono',monospace;font-size:8px;color:rgba(120,180,255,.38);letter-spacing:1px;word-break:break-all;line-height:1.7;}
+#qr-modal-close{position:absolute;top:10px;right:13px;background:none;border:none;color:rgba(160,200,255,.38);font-size:17px;cursor:pointer;line-height:1;transition:color .2s;padding:2px 4px;}
+#qr-modal-close:hover{color:#78b4ff;}
+#graph-panel{flex-shrink:0;background:rgba(10,14,28,0.92);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:14px;padding:12px 14px;width:250px;display:none;}
+#graph-panel.show{display:block;}
+#graph-panel h3{font-family:'Space Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--violet);text-transform:uppercase;margin-bottom:8px;}
+#graph-canvas{width:100%;height:140px;display:block;background:rgba(0,0,0,0.28);border-radius:8px;}
+#graph-legend{font-size:9.5px;font-family:'Space Mono',monospace;color:var(--muted);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap;}
+#graph-legend span{display:inline-flex;align-items:center;gap:4px;}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+#lab-table-wrap{display:none;margin-top:10px;}
+#lab-table-wrap.show{display:block;}
+#graph-panel.no-canvas #graph-canvas,#graph-panel.no-canvas #graph-legend{display:none;}
+.data-table-scroll{max-height:150px;overflow-y:auto;margin-top:4px;border:1px solid var(--border);border-radius:10px;background:rgba(0,0,0,0.25);}
+.data-table{width:100%;border-collapse:collapse;font-size:9.5px;font-family:'Space Mono',monospace;}
+.data-table th{background:rgba(180,200,255,0.08);color:var(--muted);text-align:left;padding:4px 6px;font-weight:400;position:sticky;top:0;}
+.data-table td{padding:4px 6px;border-top:1px solid rgba(180,200,255,0.06);color:#fff;}
+#lab-summary{font-size:10px;line-height:1.5;color:rgba(200,215,255,0.8);margin-top:8px;}
+#lab-summary b{color:#fff;}
+
+/* ── CHAPTER HOME SCREEN ─────────────────────────────── */
+#home{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,transform .5s;padding:20px;}
+#home.out{opacity:0;transform:scale(1.04);pointer-events:none;}
+.home-inner{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;gap:0;width:100%;}
+.home-title{text-align:center;margin-bottom:40px;}
+.home-logo{width:44px;height:48px;opacity:0.75;display:block;margin:0 auto 12px;}
+.home-title h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(20px,4vw,34px);letter-spacing:3px;color:#fff;text-shadow:0 0 40px rgba(120,180,255,.4);}
+.home-title p{font-family:'Space Mono',monospace;font-size:clamp(9px,1.2vw,11px);letter-spacing:3px;color:rgba(120,180,255,.5);text-transform:uppercase;margin-top:8px;}
+.chapter-cards{display:flex;gap:clamp(16px,2.5vw,32px);align-items:stretch;flex-wrap:wrap;justify-content:center;max-width:900px;}
+.chap-card{position:relative;width:clamp(240px,32vw,340px);background:rgba(10,14,28,.85);backdrop-filter:blur(24px);border:1px solid rgba(120,180,255,.15);border-radius:22px;padding:26px 24px 22px;cursor:pointer;transition:transform .25s,border-color .25s,box-shadow .25s;display:flex;flex-direction:column;gap:12px;}
+.chap-card:hover{transform:translateY(-6px) scale(1.02);border-color:rgba(120,180,255,.45);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(120,180,255,.12);}
+.chap-card:active{transform:translateY(-2px) scale(1.005);}
+.chap-num{font-family:'Space Mono',monospace;font-size:10px;letter-spacing:3px;color:rgba(120,180,255,.4);text-transform:uppercase;}
+.chap-card h2{font-family:'Syne',sans-serif;font-size:clamp(15px,1.6vw,19px);font-weight:700;color:#fff;line-height:1.3;}
+.chap-card p{font-size:clamp(10.5px,1vw,12px);color:rgba(200,220,255,.6);line-height:1.6;}
+.chap-formula{font-family:'Space Mono',monospace;font-size:10.5px;color:rgba(255,200,87,.85);padding:7px 10px;border-radius:8px;background:rgba(255,200,87,.06);border:1px solid rgba(255,200,87,.18);text-align:center;line-height:1.7;}
+.chap-btn{display:flex;align-items:center;justify-content:center;gap:8px;padding:9px;border-radius:12px;background:rgba(120,180,255,.1);border:1px solid rgba(120,180,255,.25);font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:#78b4ff;transition:background .2s,border-color .2s;margin-top:4px;}
+.chap-card:hover .chap-btn{background:rgba(120,180,255,.22);border-color:#78b4ff;}
+.chap-card.ch2 .chap-num,.chap-card.ch2 h2{color:rgba(255,220,170,1);}
+.chap-card.ch2:hover{border-color:rgba(255,200,87,.45);box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 30px rgba(255,200,87,.15);}
+.chap-card.ch2 .chap-btn{color:#ffc857;border-color:rgba(255,200,87,.28);background:rgba(255,200,87,.08);}
+.chap-card.ch2:hover .chap-btn{background:rgba(255,200,87,.2);border-color:#ffc857;}
+.chap-card.ch2 .chap-formula{color:rgba(255,220,170,.9);background:rgba(255,180,80,.07);border-color:rgba(255,180,80,.2);}
+.home-footer{margin-top:34px;font-family:'Space Mono',monospace;font-size:9px;color:rgba(120,180,255,.25);letter-spacing:2px;text-transform:uppercase;text-align:center;}
+#back-to-chapters{position:fixed;bottom:20px;left:20px;z-index:40;display:none;padding:8px 18px;border-radius:30px;background:rgba(6,10,22,.92);backdrop-filter:blur(16px);border:1px solid rgba(120,180,255,.3);color:#78b4ff;font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;transition:all .2s;letter-spacing:1px;}
+#back-to-chapters:hover{background:rgba(120,180,255,.18);border-color:#78b4ff;}
+#back-to-chapters.show{display:block;}
+#lab-ui{display:none;}
+#lab-ui.show{display:contents;}
+/* Calculator button + panel */
+#calc-btn{position:fixed;bottom:68px;right:20px;width:40px;height:40px;border-radius:11px;border:1px solid rgba(255,200,87,.3);background:rgba(6,8,20,.92);backdrop-filter:blur(14px);cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:200;transition:all .2s;color:rgba(255,200,87,.7)}
+#calc-btn:hover,#calc-btn.on{border-color:rgba(255,200,87,.7);background:rgba(255,200,87,.14);color:var(--amber)}
+#calc-btn svg{width:20px;height:20px}
+#calc-panel{position:fixed;z-index:1100;right:16px;bottom:116px;width:min(380px,calc(100vw - 20px));height:min(620px,calc(100vh - 140px));display:none;flex-direction:column;background:rgba(10,14,28,.97);border:1px solid rgba(255,200,87,.35);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.6);overflow:hidden}
+#calc-panel.show{display:flex}
+#calc-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:9px 12px;cursor:grab;touch-action:none;user-select:none;border-bottom:1px solid var(--border);background:rgba(255,200,87,.06)}
+#calc-head:active{cursor:grabbing}
+#calc-head h2{font:700 10px 'Space Mono';letter-spacing:1.5px;color:var(--amber)}
+#calc-close{border:1px solid var(--border);background:rgba(180,200,255,.08);color:var(--muted);font-size:13px;width:26px;height:26px;border-radius:7px;cursor:pointer}
+#calc-close:hover{color:#fff;background:rgba(180,200,255,.18)}
+#calc-frame{flex:1;width:100%;border:0;background:#07090f;min-height:0}
+#calc-panel.drag #calc-frame{pointer-events:none}
+@media(max-width:1040px){#calc-btn{right:10px;bottom:calc(62px + env(safe-area-inset-bottom,0px))}}
+@media(max-width:600px){#calc-panel{left:10px;right:10px;width:auto;bottom:calc(110px + env(safe-area-inset-bottom,0px));height:min(600px,calc(100vh - 150px))}}
+
+/* Quiz levels */
+#quiz-level{display:inline-block;font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border:1px solid;border-radius:8px;padding:2px 7px;margin:0 6px 10px 0;}
+#quiz-breakdown{display:flex;flex-direction:column;gap:8px;margin:0 auto 18px;max-width:300px;text-align:left;}
+.qb-row{display:flex;align-items:center;gap:10px;font-family:'Space Mono',monospace;font-size:11px;}
+.qb-name{width:66px;}
+.qb-bar{flex:1;height:6px;border-radius:3px;background:rgba(180,200,255,.12);overflow:hidden;}
+.qb-bar i{display:block;height:100%;border-radius:3px;}
+.qb-val{width:30px;text-align:right;color:var(--text);}
+/* Matching activity */
+#match-overlay{display:none;position:fixed;inset:0;z-index:150;background:rgba(7,9,15,.985);overflow:auto;padding:84px 16px 40px;touch-action:pan-y;}
+#match-overlay.show{display:block;}
+.mo-inner{max-width:900px;margin:auto;}
+.mo-k{font:700 10px 'Space Mono',monospace;letter-spacing:1px;color:var(--amber);}
+.mo-inner h1{font:800 30px Syne,sans-serif;color:#fff;margin:6px 0 10px;}
+.mo-lead{color:#c9dcf5;line-height:1.55;font-size:14.5px;margin-bottom:16px;font-weight:400;}
+#mo-concepts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;}
+.mo-concept{border:1px solid color-mix(in srgb,var(--mc) 55%,transparent);border-radius:12px;padding:10px 12px;background:color-mix(in srgb,var(--mc) 8%,transparent);min-height:96px;transition:border-color .2s,background .2s;}
+.mo-concept.over{background:color-mix(in srgb,var(--mc) 20%,transparent);}
+.mo-concept.ok{border-color:var(--green);background:rgba(77,255,160,.1);}
+.mo-concept.bad{border-color:var(--red);background:rgba(255,94,114,.1);}
+.mo-term{font:700 13px Syne,sans-serif;color:var(--mc);text-align:center;margin-bottom:8px;}
+.mo-label{margin:18px 0 6px;font:400 11px 'Space Mono',monospace;letter-spacing:.08em;color:#9fb4d4;}
+#mo-defs{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px dashed var(--border);border-radius:12px;min-height:60px;}
+.mo-def{cursor:grab;border:1px solid var(--border);border-radius:9px;padding:9px 12px;background:rgba(180,200,255,.05);font-size:13px;line-height:1.45;color:#ddeeff;font-weight:400;text-align:left;user-select:none;}
+.mo-def.placed{border-color:rgba(91,200,255,.6);background:rgba(91,200,255,.1);}
+.mo-def.sel{outline:2px solid var(--blue);}
+.mo-row{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+#mo-sum{font:400 12px 'Space Mono',monospace;color:#c9dcf5;}
+
+/* Topic 7 additions */
+.mo-sym svg{display:block;width:100%;max-width:120px;height:58px;margin:0 auto 8px;}
+#mo-defs{flex-direction:row;flex-wrap:wrap;}
+#mo-defs .mo-def,.mo-concept .mo-def{padding:7px 12px;font-weight:500;text-align:center;}
+.mo-concept .mo-def{margin-top:4px;}
+#sym-box{background:rgba(0,0,0,.28);border-radius:8px;padding:8px;margin-bottom:6px;}
+#sym-box svg{display:block;width:100%;height:84px;}
+</style>
+</head>
+<body>
+<canvas id="mainCanvas"></canvas>
+
+<!-- Chapter selection home screen -->
+<div id="home">
+  <div class="home-inner">
+    <div class="home-title">
+      <svg class="home-logo" viewBox="0 0 600 652" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><g fill="#BBBBBB" transform="translate(0 652) scale(0.1 -0.1)"><path d="m2780,6013c-410,-25 -836,-170 -1195,-408c-666,-441 -1097,-1146 -1185,-1935c-16,-136 -16,-426 -1,-560c40,-359 168,-736 362,-1067c88,-149 80,-146 124,-48l37,84l-65,124c-162,308 -258,604 -297,922c-27,216 -9,559 41,795c133,616 538,1198 1079,1552c388,254 819,382 1285,381c364,-1 676,-74 1010,-238c755,-369 1283,-1119 1375,-1955c16,-142 13,-437 -5,-575c-13,-97 -52,-275 -91,-412c-3,-13 -2,-23 2,-23c29,0 160,115 189,165c53,90 87,417 74,712c-24,527 -209,1028 -544,1474c-110,146 -362,395 -513,508c-504,374 -1063,542 -1682,504z"/><path d="m2879,5460c-78,-23 -124,-92 -116,-173c2,-26 13,-61 24,-75c18,-25 71,-66 94,-74c6,-2 7,-306 3,-860l-7,-857l-31,-7c-88,-19 -177,-90 -224,-179c-24,-44 -27,-61 -27,-145c0,-85 3,-101 28,-148c38,-73 108,-137 176,-163c77,-29 195,-24 266,11c61,30 126,95 156,156c27,57 36,164 20,231c-27,107 -116,200 -223,231l-58,17l0,858c0,652 3,858 12,855c12,-4 93,-121 415,-595c332,-490 680,-1001 760,-1115l54,-77l-34,-38c-66,-73 -82,-117 -82,-223c0,-80 4,-102 24,-140c32,-61 96,-126 156,-158c44,-24 61,-27 145,-27c84,0 102,3 152,28c115,56 182,167 182,297c0,90 -26,159 -84,223c-95,104 -198,130 -366,92c-35,-8 -25,-20 -260,325c-47,69 -136,199 -198,290c-99,145 -562,827 -730,1075l-61,90l22,45c28,53 28,82 4,135c-24,52 -56,80 -106,94c-45,12 -50,12 -86,1z"/><path d="m5455,2629c-22,-18 -62,-53 -88,-78l-48,-46l3,-565c2,-440 0,-587 -11,-663c-7,-54 -11,-101 -7,-104c12,-12 115,106 146,168c55,108 60,155 58,554c0,198 -4,451 -7,563l-6,202l-40,-31z"/><path d="m5002,2384c-110,-87 -108,-77 -93,-472c12,-337 8,-406 -24,-456c-26,-39 -76,-56 -185,-63c-118,-7 -127,0 -89,75c20,39 24,62 24,133c0,79 -3,92 -35,155c-63,123 -167,180 -316,172c-73,-4 -94,-10 -167,-46c-109,-54 -206,-143 -314,-289c-47,-64 -90,-113 -100,-113c-14,0 -15,13 -10,123c3,68 2,129 -2,136c-10,16 -60,-5 -110,-47c-32,-27 -34,-31 -41,-127c-9,-118 -13,-131 -51,-150c-35,-19 -162,-20 -177,-2c-5,6 -16,38 -23,71c-7,32 -20,68 -30,79c-17,21 -17,21 -83,-43l-67,-65l31,-95l31,-94l-27,-51c-84,-156 -257,-350 -384,-430l-45,-28l58,-20c61,-20 67,-33 26,-55c-33,-18 -146,-8 -284,24c-179,42 -191,42 -250,-3c-72,-56 -68,-72 29,-106c174,-61 385,-84 475,-52c63,22 127,70 228,173c117,118 214,246 259,342c20,41 41,86 47,100c10,19 30,29 102,50c50,15 104,34 122,43c43,23 55,21 84,-9c53,-57 66,-59 294,-57c147,1 236,7 295,18c141,28 192,29 272,9c48,-13 107,-19 173,-18c177,1 292,53 368,166c79,120 93,243 77,718c-7,195 -13,356 -14,358c-2,1 -35,-23 -74,-54zm-625,-682c76,-39 120,-121 95,-177c-16,-35 -141,-92 -252,-115c-107,-22 -357,-37 -379,-22c-20,14 -7,39 67,127c75,88 192,175 269,200c61,19 147,13 200,-13z"/><path d="m1084,2227l-69,-68l58,-54c32,-30 65,-55 73,-55c8,0 39,22 68,50l53,50l29,-31c16,-17 43,-39 61,-50c38,-24 49,-20 112,45l44,45l-58,65c-31,36 -60,66 -64,66c-4,0 -33,-27 -65,-59l-58,-59l-58,61l-58,62l-68,-68z"/><path d="m2769,2272c-14,-9 -53,-41 -87,-71l-62,-54l1,-588c1,-481 4,-586 15,-582c21,8 89,102 123,170c18,36 35,91 41,130c10,73 11,702 1,895l-6,118l-26,-18z"/><path d="m3941,2219l-64,-70l64,-65c35,-35 69,-64 75,-64c19,0 114,108 114,130c0,19 -104,141 -119,139c-3,0 -35,-32 -70,-70z"/><path d="m1195,1926c-57,-49 -175,-226 -214,-320c-21,-50 -25,-78 -26,-156c0,-86 3,-100 29,-147c82,-148 314,-188 485,-83c153,94 200,287 114,469c-32,67 -107,149 -183,201c-57,38 -133,80 -147,80c-5,0 -31,-20 -58,-44zm122,-226c58,-33 113,-95 142,-161c28,-60 26,-90 -6,-121c-39,-38 -78,-50 -154,-51c-145,0 -230,90 -185,198c30,71 111,162 146,165c3,0 28,-13 57,-30z"/><path d="m2013,1864c-129,-47 -223,-209 -223,-384c0,-170 75,-259 242,-290c54,-10 69,-9 212,16l39,7l-23,-42c-25,-43 -119,-141 -180,-187c-99,-74 -221,-111 -394,-120c-150,-8 -162,-13 -110,-47c98,-65 239,-102 359,-95c196,13 383,179 458,407c99,297 29,607 -160,718c-56,32 -157,40 -220,17zm138,-200c57,-28 121,-135 135,-221c6,-40 5,-42 -20,-49c-15,-3 -64,-4 -110,-2c-193,10 -273,123 -169,239c52,57 98,67 164,33z"/><path d="m4400,1011c-14,-5 -70,-38 -125,-75c-198,-132 -417,-229 -649,-286c-129,-31 -323,-60 -409,-60c-128,0 -265,-47 -322,-109c-37,-41 -13,-46 238,-46c304,0 484,29 744,119c255,89 534,253 723,424l45,41l-110,0c-60,-1 -121,-4 -135,-8z"/></g></svg>
+      <h1>CIRCUITS BASICS</h1>
+      <p>PHY51 · Key Concept 7 · Electrical Circuits</p>
+    </div>
+    <div class="chapter-cards">
+      <div class="chap-card ch1" onclick="enterChapter(1)">
+        <div class="chap-num">Part 1 · KPI 7.1–7.15</div>
+        <h2>Components, Series<br>&amp; Parallel Circuits</h2>
+        <p>Match circuit symbols with their names, explore LDRs, thermistors, diodes and LEDs, then build series and parallel circuits, combine resistors and e.m.f.s, and use a potential divider — 5 interactive 3D modules plus a self-assessment.</p>
+        <div class="chap-formula">R = R₁ + R₂ &nbsp;·&nbsp; 1/R = 1/R₁ + 1/R₂ &nbsp;·&nbsp; V₁/V₂ = R₁/R₂</div>
+        <div class="chap-btn"><span>▶</span> Enter Part 1</div>
+      </div>
+      <div class="chap-card ch2" onclick="enterChapter(2)">
+        <div class="chap-num">Part 2 · KPI 7.16–7.20</div>
+        <h2>Mains Circuit<br>&amp; Electrical Safety</h2>
+        <p>See the hazards of mains electricity, wire a plug with live, neutral and earth, choose fuse ratings, test trip switches, and discover why casings must be earthed or double insulated.</p>
+        <div class="chap-formula">I = P / V &nbsp;·&nbsp; fuse rating just above I</div>
+        <div class="chap-btn"><span>▶</span> Enter Part 2</div>
+      </div>
+    </div>
+    <div class="home-footer">Select a chapter to begin · 🖐️ drag to rotate · ✌️ pinch / scroll to zoom</div>
+  </div>
+</div>
+<button id="back-to-chapters" title="Back to chapter menu">← Chapters</button>
+
+<div id="lab-ui">
+<div id="title"><svg id="title-logo" viewBox="0 0 600 652" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"><g fill="#BBBBBB" transform="translate(0 652) scale(0.1 -0.1)"><path d="m2780,6013c-410,-25 -836,-170 -1195,-408c-666,-441 -1097,-1146 -1185,-1935c-16,-136 -16,-426 -1,-560c40,-359 168,-736 362,-1067c88,-149 80,-146 124,-48l37,84l-65,124c-162,308 -258,604 -297,922c-27,216 -9,559 41,795c133,616 538,1198 1079,1552c388,254 819,382 1285,381c364,-1 676,-74 1010,-238c755,-369 1283,-1119 1375,-1955c16,-142 13,-437 -5,-575c-13,-97 -52,-275 -91,-412c-3,-13 -2,-23 2,-23c29,0 160,115 189,165c53,90 87,417 74,712c-24,527 -209,1028 -544,1474c-110,146 -362,395 -513,508c-504,374 -1063,542 -1682,504z"/><path d="m2879,5460c-78,-23 -124,-92 -116,-173c2,-26 13,-61 24,-75c18,-25 71,-66 94,-74c6,-2 7,-306 3,-860l-7,-857l-31,-7c-88,-19 -177,-90 -224,-179c-24,-44 -27,-61 -27,-145c0,-85 3,-101 28,-148c38,-73 108,-137 176,-163c77,-29 195,-24 266,11c61,30 126,95 156,156c27,57 36,164 20,231c-27,107 -116,200 -223,231l-58,17l0,858c0,652 3,858 12,855c12,-4 93,-121 415,-595c332,-490 680,-1001 760,-1115l54,-77l-34,-38c-66,-73 -82,-117 -82,-223c0,-80 4,-102 24,-140c32,-61 96,-126 156,-158c44,-24 61,-27 145,-27c84,0 102,3 152,28c115,56 182,167 182,297c0,90 -26,159 -84,223c-95,104 -198,130 -366,92c-35,-8 -25,-20 -260,325c-47,69 -136,199 -198,290c-99,145 -562,827 -730,1075l-61,90l22,45c28,53 28,82 4,135c-24,52 -56,80 -106,94c-45,12 -50,12 -86,1z"/><path d="m5455,2629c-22,-18 -62,-53 -88,-78l-48,-46l3,-565c2,-440 0,-587 -11,-663c-7,-54 -11,-101 -7,-104c12,-12 115,106 146,168c55,108 60,155 58,554c0,198 -4,451 -7,563l-6,202l-40,-31z"/><path d="m5002,2384c-110,-87 -108,-77 -93,-472c12,-337 8,-406 -24,-456c-26,-39 -76,-56 -185,-63c-118,-7 -127,0 -89,75c20,39 24,62 24,133c0,79 -3,92 -35,155c-63,123 -167,180 -316,172c-73,-4 -94,-10 -167,-46c-109,-54 -206,-143 -314,-289c-47,-64 -90,-113 -100,-113c-14,0 -15,13 -10,123c3,68 2,129 -2,136c-10,16 -60,-5 -110,-47c-32,-27 -34,-31 -41,-127c-9,-118 -13,-131 -51,-150c-35,-19 -162,-20 -177,-2c-5,6 -16,38 -23,71c-7,32 -20,68 -30,79c-17,21 -17,21 -83,-43l-67,-65l31,-95l31,-94l-27,-51c-84,-156 -257,-350 -384,-430l-45,-28l58,-20c61,-20 67,-33 26,-55c-33,-18 -146,-8 -284,24c-179,42 -191,42 -250,-3c-72,-56 -68,-72 29,-106c174,-61 385,-84 475,-52c63,22 127,70 228,173c117,118 214,246 259,342c20,41 41,86 47,100c10,19 30,29 102,50c50,15 104,34 122,43c43,23 55,21 84,-9c53,-57 66,-59 294,-57c147,1 236,7 295,18c141,28 192,29 272,9c48,-13 107,-19 173,-18c177,1 292,53 368,166c79,120 93,243 77,718c-7,195 -13,356 -14,358c-2,1 -35,-23 -74,-54zm-625,-682c76,-39 120,-121 95,-177c-16,-35 -141,-92 -252,-115c-107,-22 -357,-37 -379,-22c-20,14 -7,39 67,127c75,88 192,175 269,200c61,19 147,13 200,-13z"/><path d="m1084,2227l-69,-68l58,-54c32,-30 65,-55 73,-55c8,0 39,22 68,50l53,50l29,-31c16,-17 43,-39 61,-50c38,-24 49,-20 112,45l44,45l-58,65c-31,36 -60,66 -64,66c-4,0 -33,-27 -65,-59l-58,-59l-58,61l-58,62l-68,-68z"/><path d="m2769,2272c-14,-9 -53,-41 -87,-71l-62,-54l1,-588c1,-481 4,-586 15,-582c21,8 89,102 123,170c18,36 35,91 41,130c10,73 11,702 1,895l-6,118l-26,-18z"/><path d="m3941,2219l-64,-70l64,-65c35,-35 69,-64 75,-64c19,0 114,108 114,130c0,19 -104,141 -119,139c-3,0 -35,-32 -70,-70z"/><path d="m1195,1926c-57,-49 -175,-226 -214,-320c-21,-50 -25,-78 -26,-156c0,-86 3,-100 29,-147c82,-148 314,-188 485,-83c153,94 200,287 114,469c-32,67 -107,149 -183,201c-57,38 -133,80 -147,80c-5,0 -31,-20 -58,-44zm122,-226c58,-33 113,-95 142,-161c28,-60 26,-90 -6,-121c-39,-38 -78,-50 -154,-51c-145,0 -230,90 -185,198c30,71 111,162 146,165c3,0 28,-13 57,-30z"/><path d="m2013,1864c-129,-47 -223,-209 -223,-384c0,-170 75,-259 242,-290c54,-10 69,-9 212,16l39,7l-23,-42c-25,-43 -119,-141 -180,-187c-99,-74 -221,-111 -394,-120c-150,-8 -162,-13 -110,-47c98,-65 239,-102 359,-95c196,13 383,179 458,407c99,297 29,607 -160,718c-56,32 -157,40 -220,17zm138,-200c57,-28 121,-135 135,-221c6,-40 5,-42 -20,-49c-15,-3 -64,-4 -110,-2c-193,10 -273,123 -169,239c52,57 98,67 164,33z"/><path d="m4400,1011c-14,-5 -70,-38 -125,-75c-198,-132 -417,-229 -649,-286c-129,-31 -323,-60 -409,-60c-128,0 -265,-47 -322,-109c-37,-41 -13,-46 238,-46c304,0 484,29 744,119c255,89 534,253 723,424l45,41l-110,0c-60,-1 -121,-4 -135,-8z"/></g></svg><div id="title-text"><h1>CIRCUITS BASICS</h1><p id="title-sub">Components · Series &amp; Parallel · Potential Dividers</p></div></div>
+<div id="tabs"></div>
+<div id="left-stack">
+<div id="caption"><div class="caption-head"><div id="caption-kpi">KPI</div><button class="btn-fold" id="btn-caption-fold" title="Fold panel">▼</button></div><div id="caption-title">Title</div><div id="caption-text">Description</div></div>
+<div id="graph-panel"><h3 id="graph-title">V–I Graph</h3><canvas id="graph-canvas" width="440" height="280"></canvas><div id="graph-legend"></div><div id="lab-table-wrap"><div class="data-table-scroll"><table class="data-table"><thead><tr id="lab-table-head"></tr></thead><tbody id="lab-table-body"></tbody></table></div><div id="lab-summary"></div></div></div>
+</div>
+<div id="hud"><h2>Measurements</h2><div id="hud-rows"></div></div>
+<div id="challenge-wrap"><div id="challenge-bar"><div id="chal-head"><span id="chal-title-txt">🎯 Challenge</span><div style="display:flex;align-items:center;gap:8px;"><span id="chal-score">Score: 0/0</span><button class="btn-fold" id="btn-chal-fold" title="Fold challenge panel">▼</button></div></div><div id="chal-prompt">Press "New Challenge" to begin!</div><div id="chal-body"></div><div id="chal-actions"><button class="btn green" id="btn-chal-check">✓ Check Answer</button><button class="btn amber" id="btn-chal-new">🔄 New Challenge</button><button class="btn" id="btn-chal-exit">🚪 Exit Challenge</button></div><div id="chal-result"></div></div></div>
+<div id="controls"><div id="scene-controls"></div><div class="sep"></div><button class="btn amber" id="btn-challenge-toggle">🎯 Challenge Mode</button><button class="btn" id="btn-reset-scene">↺ Reset</button></div>
+<div id="hint">🖐️ drag to rotate · ✌️ pinch / scroll to zoom</div>
+<div id="quiz-section"><div id="quiz-live"><h3>Self Assessment</h3><div id="quiz-progress">Question 1/15</div><span id="quiz-level"></span><span id="quiz-kpi">KPI 3.1.1</span><div id="quiz-question">Question text</div><div id="quiz-options"></div><div id="quiz-explain"></div><button class="btn green" id="quiz-next">Next →</button></div><div id="quiz-final"><h2 id="quiz-final-score">0/15</h2><p id="quiz-final-msg">Nice work!</p><div id="quiz-breakdown"></div><button class="btn green" id="quiz-restart">🔄 Try Again</button></div></div>
+</div><!-- /#lab-ui -->
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+const canvas = document.getElementById('mainCanvas');
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:true, powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setClearColor(0x07090f, 0);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+if(renderer.outputEncoding!==undefined) renderer.outputEncoding = THREE.sRGBEncoding;
+const scene3 = new THREE.Scene();
+scene3.fog = new THREE.FogExp2(0x07090f, 0.018);
+const cam3 = new THREE.PerspectiveCamera(50,1,0.1,300);
+function resize(){ const w=window.innerWidth,h=window.innerHeight; renderer.setSize(w,h); cam3.aspect=w/h; cam3.updateProjectionMatrix(); }
+resize(); window.addEventListener('resize', resize);
+scene3.add(new THREE.AmbientLight(0xffffff, 1.15));
+const sun=new THREE.DirectionalLight(0xfff8f0,1.25); sun.position.set(5,10,5); scene3.add(sun);
+const floorM=new THREE.Mesh(new THREE.PlaneGeometry(80,80),new THREE.MeshStandardMaterial({color:0x0d1020,roughness:0.95}));
+floorM.rotation.x=-Math.PI/2; floorM.position.y=-2.6; scene3.add(floorM);
+const grid=new THREE.GridHelper(50,34,0x1a2540,0x121c30); grid.position.y=-2.58; scene3.add(grid);
+const stage = new THREE.Group(); scene3.add(stage);
+function clearStage(){ while(stage.children.length) stage.remove(stage.children[0]); }
+function mat(color,opts){ return new THREE.MeshStandardMaterial(Object.assign({color},opts||{})); }
+function emat(color,intensity){ return new THREE.MeshStandardMaterial({color, emissive:color, emissiveIntensity:intensity===undefined?1.2:intensity}); }
+function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+function lerp(a,b,t){ return a+(b-a)*t; }
+function randInt(a,b){ return Math.floor(Math.random()*(b-a+1)); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function el(id){ return document.getElementById(id); }
+function fmt(n,d){ return Number(n).toFixed(d===undefined?1:d); }
+function fmtSci(n,d){ if(!isFinite(n)) return '—'; return Number(n).toExponential(d===undefined?2:d); }
+const orb = { theta: 0.35, phi: 0.22, radius: 14, cx:0, cy:0.1, cz:0 };
+function applyOrbit(){
+  orb.phi = clamp(orb.phi, -Math.PI/5, Math.PI/3.2);
+  orb.radius = clamp(orb.radius, 5, 30);
+  const r=orb.radius,p=orb.phi,t=orb.theta;
+  cam3.position.set(orb.cx+r*Math.cos(p)*Math.sin(t), orb.cy+r*Math.sin(p), orb.cz+r*Math.cos(p)*Math.cos(t));
+  cam3.lookAt(orb.cx,orb.cy,orb.cz);
+}
+applyOrbit();
+let dragStart=null, pinchDist0=0, pinchR0=orb.radius;
+canvas.addEventListener('mousedown',e=>{dragStart={x:e.clientX,y:e.clientY};});
+window.addEventListener('mousemove',e=>{ if(!dragStart) return; orb.theta -= (e.clientX-dragStart.x)*0.005; orb.phi += (e.clientY-dragStart.y)*0.005; applyOrbit(); dragStart={x:e.clientX,y:e.clientY}; });
+window.addEventListener('mouseup',()=>dragStart=null);
+canvas.addEventListener('wheel',e=>{ orb.radius += e.deltaY*0.015; applyOrbit(); e.preventDefault(); },{passive:false});
+canvas.addEventListener('touchstart',e=>{ e.preventDefault(); if(e.touches.length===1) dragStart={x:e.touches[0].clientX,y:e.touches[0].clientY}; else if(e.touches.length===2){ pinchDist0=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); pinchR0=orb.radius; dragStart=null; } },{passive:false});
+canvas.addEventListener('touchmove',e=>{ e.preventDefault(); if(e.touches.length===1 && dragStart){ orb.theta -= (e.touches[0].clientX-dragStart.x)*0.005; orb.phi += (e.touches[0].clientY-dragStart.y)*0.005; applyOrbit(); dragStart={x:e.touches[0].clientX,y:e.touches[0].clientY}; } else if(e.touches.length===2 && pinchDist0>0){ const nd=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY); orb.radius = pinchR0*(pinchDist0/nd); applyOrbit(); } },{passive:false});
+canvas.addEventListener('touchend',e=>{ if(e.touches.length===0){dragStart=null;pinchDist0=0;} },{passive:false});
+el('btn-caption-fold').onclick = () => { const cap=el('caption'); cap.classList.toggle('collapsed'); el('btn-caption-fold').textContent = cap.classList.contains('collapsed')?'▲':'▼'; };
+el('btn-chal-fold').onclick = () => { const wrap=el('challenge-wrap'); wrap.classList.toggle('collapsed'); el('btn-chal-fold').textContent = wrap.classList.contains('collapsed')?'▲':'▼'; };
+
+function spawnExpandingPulse(origin,color){ const g=new THREE.SphereGeometry(1,16,12); const m=new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity:0.85}); const mesh=new THREE.Mesh(g,m); mesh.position.copy(origin); mesh.scale.setScalar(0.1); stage.add(mesh); return {mesh, born:performance.now()}; }
+function tickPulses(arr, maxLife, maxScale){ for(let i=arr.length-1;i>=0;i--){ const p=arr[i]; const age=(performance.now()-p.born)/1000; if(age>maxLife){ stage.remove(p.mesh); arr.splice(i,1); continue; } const f=age/maxLife; p.mesh.scale.setScalar(0.1+f*maxScale); p.mesh.material.opacity=0.85*(1-f); } }
+
+function makeTextSprite(text, opts){
+  opts=opts||{}; const fontSize=opts.fontSize||64; const color=opts.color||'#ffffff'; const bgColor=opts.bgColor||null;
+  const cv=document.createElement('canvas'); const ctx=cv.getContext('2d');
+  ctx.font=`700 ${fontSize}px 'Space Mono', Arial, sans-serif`;
+  const textW=Math.ceil(ctx.measureText(text).width);
+  cv.width=textW+48; cv.height=fontSize+40;
+  if(bgColor){ ctx.fillStyle=bgColor; ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(4,4,cv.width-8,cv.height-8,16); else ctx.rect(4,4,cv.width-8,cv.height-8); ctx.fill(); }
+  ctx.font=`700 ${fontSize}px 'Space Mono', Arial, sans-serif`; ctx.fillStyle=color; ctx.textBaseline='middle'; ctx.textAlign='center';
+  ctx.shadowColor='rgba(0,0,0,0.85)'; ctx.shadowBlur=8; ctx.fillText(text, cv.width/2, cv.height/2);
+  const tex=new THREE.CanvasTexture(cv); tex.needsUpdate=true;
+  const m=new THREE.SpriteMaterial({map:tex, transparent:true, depthTest:false});
+  const sprite=new THREE.Sprite(m); const h=opts.height||0.45;
+  sprite.scale.set((cv.width/cv.height)*h, h, 1); sprite.renderOrder=999; return sprite;
+}
+
+/* ===== Shared circuit-building helpers ===== */
+function wireSegment(ax,ay,bx,by,color){
+  const dx=bx-ax, dy=by-ay; const len=Math.hypot(dx,dy);
+  const geo=new THREE.BoxGeometry(len,0.06,0.06);
+  const m=mat(color||0x8899bb,{metalness:0.5,roughness:0.45});
+  const mesh=new THREE.Mesh(geo,m);
+  mesh.position.set((ax+bx)/2,(ay+by)/2,0);
+  mesh.rotation.z=Math.atan2(dy,dx);
+  return mesh;
+}
+function loopPoint(t,x0,x1,y0,y1){
+  const tt=((t%1)+1)%1;
+  const corners=[[x0,y1],[x1,y1],[x1,y0],[x0,y0]];
+  const seg=Math.floor(tt*4); const local=(tt*4)-seg;
+  const a=corners[seg], b=corners[(seg+1)%4];
+  return {x:a[0]+(b[0]-a[0])*local, y:a[1]+(b[1]-a[1])*local};
+}
+function buildLoopWires(x0,x1,y0,y1,color){
+  const g=new THREE.Group();
+  g.add(wireSegment(x0,y1,x1,y1,color));
+  g.add(wireSegment(x1,y1,x1,y0,color));
+  g.add(wireSegment(x1,y0,x0,y0,color));
+  g.add(wireSegment(x0,y0,x0,y1,color));
+  return g;
+}
+function batteryMesh(x,y){
+  /* Stylized AA cell: black lower body, copper/orange upper body, silver button (+) on top, flat silver disc (−) on bottom — poles clearly marked. */
+  const g=new THREE.Group();
+  const r=0.3, H=1.9;
+  const blackH=H*0.52, copperH=H*0.40, tipH=H*0.05;
+  let yCursor=-H/2;
+  const black=new THREE.Mesh(new THREE.CylinderGeometry(r,r,blackH,20), mat(0x14161c,{metalness:0.35,roughness:0.4}));
+  black.position.y=yCursor+blackH/2; g.add(black); yCursor+=blackH;
+  const ring=new THREE.Mesh(new THREE.CylinderGeometry(r*1.01,r*1.01,0.03,20), mat(0x555f6e,{metalness:0.7,roughness:0.3}));
+  ring.position.y=yCursor; g.add(ring);
+  const copper=new THREE.Mesh(new THREE.CylinderGeometry(r,r,copperH,20), mat(0xcf7a2e,{metalness:0.35,roughness:0.35}));
+  copper.position.y=yCursor+copperH/2; g.add(copper); yCursor+=copperH;
+  const tip=new THREE.Mesh(new THREE.CylinderGeometry(r*0.45,r,tipH,20), mat(0xb85f14,{metalness:0.35,roughness:0.35}));
+  tip.position.y=yCursor+tipH/2; g.add(tip); yCursor+=tipH;
+  const button=new THREE.Mesh(new THREE.CylinderGeometry(r*0.32,r*0.4,0.1,16), mat(0xd7dde3,{metalness:0.75,roughness:0.25}));
+  button.position.y=yCursor+0.05; g.add(button); yCursor+=0.1;
+  const flatNeg=new THREE.Mesh(new THREE.CylinderGeometry(r,r,0.045,20), mat(0xc3c9d1,{metalness:0.75,roughness:0.25}));
+  flatNeg.position.y=-H/2-0.02; g.add(flatNeg);
+  const lp=makeTextSprite('+',{color:'#1a1006',height:0.4}); lp.position.set(0,H/2-0.28,r+0.02); g.add(lp);
+  const lm=makeTextSprite('-',{color:'#eef4ff',height:0.4}); lm.position.set(0,-H/2+0.28,r+0.02); g.add(lm);
+  g.position.set(x,y,0);
+  g.userData.topY=yCursor+0.1; g.userData.bottomY=-H/2-0.045;
+  return g;
+}
+function acSupplyMesh(x,y){
+  /* Bench a.c. power supply: dark case, live display (sine wave + marker), and two terminals whose +/- signs and colours swap as the polarity reverses. */
+  const g=new THREE.Group();
+  const W=1.0,H=1.9,D=0.5;
+  g.add(new THREE.Mesh(new THREE.BoxGeometry(W,H,D), mat(0x2a3140,{metalness:0.35,roughness:0.5})));
+  const trim=new THREE.Mesh(new THREE.BoxGeometry(W+0.04,0.08,D+0.04), mat(0x5bc8ff,{metalness:0.5,roughness:0.3}));
+  trim.position.y=H/2-0.04; g.add(trim);
+  const cv=document.createElement('canvas'); cv.width=256; cv.height=200;
+  const ctx=cv.getContext('2d');
+  const tex=new THREE.CanvasTexture(cv);
+  const screen=new THREE.Mesh(new THREE.PlaneGeometry(0.84,0.66), new THREE.MeshBasicMaterial({map:tex}));
+  screen.position.set(0,0,D/2+0.005); g.add(screen);
+  const mkPost=(py)=>{
+    const m=new THREE.MeshStandardMaterial({color:0x667085,emissive:0x667085,emissiveIntensity:0.35,metalness:0.6,roughness:0.35});
+    const post=new THREE.Mesh(new THREE.CylinderGeometry(0.13,0.13,0.14,18), m);
+    post.position.set(0,py,0); g.add(post); return m;
+  };
+  const topMat=mkPost(H/2+0.05), botMat=mkPost(-H/2-0.05);
+  const sg=(txt,color,py)=>{ const sp=makeTextSprite(txt,{color:color,height:0.4}); sp.position.set(0,py,D/2+0.03); sp.visible=false; g.add(sp); return sp; };
+  const topPlus=sg('+','#ff5e72',H/2-0.3), topMinus=sg('-','#5bc8ff',H/2-0.3);
+  const botPlus=sg('+','#ff5e72',-H/2+0.3), botMinus=sg('-','#5bc8ff',-H/2+0.3);
+  g.userData.state=null;
+  g.userData.update=function(val,tNow,freq){
+    const st = Math.abs(val)<0.12 ? 0 : (val>0?1:-1);
+    if(st!==g.userData.state){
+      g.userData.state=st;
+      topPlus.visible=(st===1); topMinus.visible=(st===-1);
+      botPlus.visible=(st===-1); botMinus.visible=(st===1);
+      const cTop = st===0?0x667085:(st===1?0xff5e72:0x5bc8ff);
+      const cBot = st===0?0x667085:(st===1?0x5bc8ff:0xff5e72);
+      topMat.color.setHex(cTop); topMat.emissive.setHex(cTop);
+      botMat.color.setHex(cBot); botMat.emissive.setHex(cBot);
+    }
+    const w=cv.width,h=cv.height;
+    ctx.fillStyle='#0b1220'; ctx.fillRect(0,0,w,h);
+    ctx.strokeStyle='rgba(91,200,255,0.5)'; ctx.lineWidth=3; ctx.strokeRect(2,2,w-4,h-4);
+    ctx.fillStyle='#5bc8ff'; ctx.font="bold 22px 'Space Mono', monospace"; ctx.textAlign='center';
+    ctx.fillText('A.C. SUPPLY',w/2,30);
+    const mid=98, amp=42, x0=22, x1=w-22;
+    ctx.strokeStyle='rgba(180,200,255,0.3)'; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.moveTo(x0,mid); ctx.lineTo(x1,mid); ctx.stroke();
+    ctx.strokeStyle='#5bc8ff'; ctx.lineWidth=3; ctx.beginPath();
+    for(let i=0;i<=80;i++){ const px=x0+(i/80)*(x1-x0), py=mid-Math.sin(i/80*2*Math.PI)*amp; if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); }
+    ctx.stroke();
+    const ph=((tNow*freq)%1+1)%1;
+    ctx.fillStyle='#ffc857'; ctx.beginPath(); ctx.arc(x0+ph*(x1-x0), mid-Math.sin(ph*2*Math.PI)*amp, 7, 0, Math.PI*2); ctx.fill();
+    ctx.font="bold 20px 'Space Mono', monospace";
+    ctx.fillStyle = st===0?'#aab4c8':(st===1?'#ff5e72':'#5bc8ff');
+    ctx.fillText(st===0?'Top: 0 V (switching)':('Top: '+(st===1?'+':'-')+'   Bottom: '+(st===1?'-':'+')), w/2, 170);
+    ctx.textAlign='left';
+    tex.needsUpdate=true;
+  };
+  g.position.set(x,y,0);
+  return g;
+}
+function resistorMesh(x,y,label){
+  const g=new THREE.Group();
+  const body=new THREE.Mesh(new THREE.CylinderGeometry(0.22,0.22,1.0,16), mat(0xdcc9a0,{metalness:0.1,roughness:0.6}));
+  g.add(body);
+  const bandColors=[0x8a5a2b,0xff5e72,0xffc857];
+  bandColors.forEach((c,i)=>{ const b=new THREE.Mesh(new THREE.CylinderGeometry(0.226,0.226,0.08,16), mat(c)); b.position.y=-0.28+i*0.28; g.add(b); });
+  const lbl=makeTextSprite(label||'R',{color:'#ffffff',height:0.32}); lbl.position.set(0.6,0,0); g.add(lbl);
+  g.position.set(x,y,0);
+  return g;
+}
+function bulbMesh(x,y){
+  const g=new THREE.Group();
+  const glassMat=new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xffcc55,emissiveIntensity:0.15,transparent:true,opacity:0.88,roughness:0.25});
+  const glass=new THREE.Mesh(new THREE.SphereGeometry(0.4,18,14), glassMat); g.add(glass);
+  const filament=new THREE.Mesh(new THREE.TorusKnotGeometry(0.12,0.02,40,6,2,3), emat(0xffe9a8,1.4)); g.add(filament);
+  const base=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.2,0.3,12), mat(0x445566,{metalness:0.6,roughness:0.4})); base.position.y=-0.55; g.add(base);
+  g.position.set(x,y,0);
+  g.userData.glass=glass; g.userData.filament=filament;
+  return g;
+}
+function meterMesh(label,color){
+  const g=new THREE.Group();
+  const box=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.5,0.5), mat(color,{metalness:0.3,roughness:0.5}));
+  g.add(box);
+  const lbl=makeTextSprite(label,{color:'#0a0d16',height:0.34}); lbl.position.set(0,0,0.32); g.add(lbl);
+  g.userData.box=box;
+  return g;
+}
+function makeLoopParticles(n,color,x0,x1,y0,y1){
+  const arr=[];
+  for(let i=0;i<n;i++){
+    const t=i/n; const p=loopPoint(t,x0,x1,y0,y1);
+    const sph=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8), emat(color,0.9));
+    sph.position.set(p.x,p.y,0); stage.add(sph);
+    arr.push({t,mesh:sph});
+  }
+  return arr;
+}
+function updateLoopParticles(arr,dt,speed,dir,x0,x1,y0,y1){
+  arr.forEach(p=>{ p.t=((p.t+dir*speed*dt)%1+1)%1; const pt=loopPoint(p.t,x0,x1,y0,y1); p.mesh.position.set(pt.x,pt.y,0); });
+}
+function setLoopParticleColor(arr,color){ arr.forEach(p=>{ p.mesh.material.color.set(color); p.mesh.material.emissive.set(color); }); }
+
+const MATERIALS = {
+  copper:   {rho:1.68e-8, color:0xc87d43, name:'Copper'},
+  aluminium:{rho:2.65e-8, color:0xb9c1c9, name:'Aluminium'},
+  iron:     {rho:9.71e-8, color:0x8a8f98, name:'Iron'},
+  nichrome: {rho:1.10e-6, color:0xffcf7a, name:'Nichrome'}
+};
+const E_CHARGE = 1.602e-19;
+
+/* ===== Generic V–I graph panel (canvas-drawn) ===== */
+function drawVIGraph(opts){
+  const canvas=el('graph-canvas'); if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.width, h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const padL=44, padB=26, padT=10, padR=10;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const xMax=opts.xMax, yMax=opts.yMax;
+  const xMin=(opts.xMin!==undefined)?opts.xMin:0, yMin=(opts.yMin!==undefined)?opts.yMin:0;
+  function mapX(v){ return padL+clamp((v-xMin)/(xMax-xMin),0,1)*plotW; }
+  function mapY(i){ return padT+plotH-clamp((i-yMin)/(yMax-yMin),0,1)*plotH; }
+  ctx.font="10px 'Space Mono', monospace";
+  for(let k=0;k<=4;k++){
+    const gx=xMin+(xMax-xMin)*k/4, gy=yMin+(yMax-yMin)*k/4;
+    const px=mapX(gx), py=mapY(gy);
+    ctx.strokeStyle='rgba(180,200,255,0.08)';
+    ctx.beginPath(); ctx.moveTo(px,padT); ctx.lineTo(px,padT+plotH); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(padL,py); ctx.lineTo(padL+plotW,py); ctx.stroke();
+    ctx.fillStyle='rgba(180,200,255,0.45)';
+    ctx.fillText(Math.abs(gx)<10?gx.toFixed(1):gx.toFixed(0), px-(gx<0?10:6), padT+plotH+14);
+    ctx.fillText(Math.abs(gy)<10?gy.toFixed(1):gy.toFixed(0), gy<0?2:6, py+3);
+  }
+  ctx.strokeStyle='rgba(180,200,255,0.35)'; ctx.lineWidth=1.2;
+  if(xMin<0||yMin<0){
+    // axes cross at the origin so negative V and I are visible
+    const ox=mapX(0), oy=mapY(0);
+    ctx.strokeStyle='rgba(180,200,255,0.18)';
+    ctx.strokeRect(padL,padT,plotW,plotH);
+    ctx.strokeStyle='rgba(180,200,255,0.55)';
+    ctx.beginPath(); ctx.moveTo(ox,padT); ctx.lineTo(ox,padT+plotH); ctx.moveTo(padL,oy); ctx.lineTo(padL+plotW,oy); ctx.stroke();
+  } else {
+    ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL,padT+plotH); ctx.lineTo(padL+plotW,padT+plotH); ctx.stroke();
+  }
+  ctx.fillStyle='rgba(200,215,255,0.65)';
+  ctx.fillText(opts.xLabel||'V (Volts)', padL+plotW/2-22, h-2);
+  ctx.save(); ctx.translate(12,padT+plotH/2+16); ctx.rotate(-Math.PI/2); ctx.fillText(opts.yLabel||'I (A)',0,0); ctx.restore();
+  (opts.curves||[]).forEach(c=>{
+    ctx.strokeStyle=c.color; ctx.lineWidth=2.2; ctx.beginPath();
+    c.points.forEach((p,idx)=>{ const px=mapX(p.v), py=mapY(p.i); if(idx===0) ctx.moveTo(px,py); else ctx.lineTo(px,py); });
+    ctx.stroke();
+  });
+  (opts.recorded||[]).forEach(p=>{
+    ctx.fillStyle=p.color||'#4dffa0';
+    ctx.beginPath(); ctx.arc(mapX(p.v),mapY(p.i),3.5,0,Math.PI*2); ctx.fill();
+  });
+  (opts.liveMarkers||[]).forEach(m=>{
+    ctx.fillStyle=m.color||'#ffc857';
+    ctx.beginPath(); ctx.arc(mapX(m.v),mapY(m.i),5.5,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.2; ctx.stroke();
+  });
+}
+function setGraphLegend(items){
+  const lg=el('graph-legend'); if(!lg) return;
+  lg.innerHTML=items.map(it=>'<span><span class="dot" style="background:'+it.color+'"></span>'+it.label+'</span>').join('');
+}
+function showGraphPanel(show,withTable,hideCanvas){
+  el('graph-panel').classList.toggle('show',!!show);
+  el('graph-panel').classList.toggle('no-canvas',!!hideCanvas);
+  el('lab-table-wrap').classList.toggle('show',!!withTable);
+}
+function renderLabTable(headers,rows){
+  el('lab-table-head').innerHTML=headers.map(hh=>'<th>'+hh+'</th>').join('');
+  el('lab-table-body').innerHTML=rows.map(r=>'<tr>'+r.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('');
+}
+
+/* ================= Shared gauge / waveform drawing (used by Ammeter & Voltmeter & AC/DC scenes) ================= */
+function drawMeterGauge(opts){
+  const canvas=el('graph-canvas'); if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const value=opts.value, rangeMax=opts.rangeMax, mode=opts.mode, unit=opts.unit||'', label=opts.label||'', color=opts.color||'#ffc857';
+  const overScale = value>rangeMax*1.02;
+  const frac=clamp(value/rangeMax,0,1);
+  if(mode==='analogue'){
+    const cx=w/2, cy=h*0.74, r=Math.min(w,h)*0.56;
+    ctx.strokeStyle='rgba(180,200,255,0.35)'; ctx.lineWidth=2;
+    ctx.beginPath(); ctx.arc(cx,cy,r,Math.PI,2*Math.PI); ctx.stroke();
+    ctx.font="9px 'Space Mono', monospace";
+    for(let k=0;k<=10;k++){
+      const a=Math.PI+(k/10)*Math.PI;
+      const x1g=cx+Math.cos(a)*(r-8), y1g=cy+Math.sin(a)*(r-8);
+      const x2g=cx+Math.cos(a)*r, y2g=cy+Math.sin(a)*r;
+      ctx.strokeStyle='rgba(180,200,255,0.5)'; ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(x1g,y1g); ctx.lineTo(x2g,y2g); ctx.stroke();
+      if(k%2===0){
+        ctx.fillStyle='rgba(200,215,255,0.6)';
+        const tx=cx+Math.cos(a)*(r-24), ty=cy+Math.sin(a)*(r-24);
+        ctx.fillText((rangeMax*k/10).toFixed(rangeMax<2?2:1), tx-10, ty+4);
+      }
+    }
+    const na=Math.PI+frac*Math.PI;
+    ctx.strokeStyle=overScale?'#ff5e72':color; ctx.lineWidth=3;
+    ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(cx+Math.cos(na)*(r-16), cy+Math.sin(na)*(r-16)); ctx.stroke();
+    ctx.fillStyle='rgba(220,230,255,0.85)'; ctx.beginPath(); ctx.arc(cx,cy,5,0,Math.PI*2); ctx.fill();
+    ctx.font="11px 'Space Mono', monospace"; ctx.fillStyle='rgba(200,215,255,0.7)'; ctx.textAlign='center';
+    ctx.fillText(label+' (analogue) · range 0–'+rangeMax+unit, w/2, h-8);
+    ctx.textAlign='left';
+  } else {
+    ctx.fillStyle='rgba(0,0,0,0.3)'; ctx.fillRect(w*0.12,h*0.28,w*0.76,h*0.38);
+    ctx.strokeStyle='rgba(77,255,160,0.4)'; ctx.strokeRect(w*0.12,h*0.28,w*0.76,h*0.38);
+    ctx.font="700 32px 'Space Mono', monospace";
+    ctx.fillStyle = overScale? '#ff5e72':'#4dffa0';
+    ctx.textAlign='center';
+    ctx.fillText(overScale?'- O.L -':value.toFixed(rangeMax<2?3:2)+unit, w/2, h*0.52);
+    ctx.textAlign='left';
+    ctx.font="11px 'Space Mono', monospace"; ctx.fillStyle='rgba(200,215,255,0.7)';
+    ctx.fillText(label+' (digital) · range 0–'+rangeMax+unit, w*0.12, h-8);
+  }
+  if(overScale){
+    ctx.font="700 12px 'Space Mono', monospace"; ctx.fillStyle='#ff5e72'; ctx.textAlign='center';
+    ctx.fillText('⚠ OFF SCALE — choose a larger range!', w/2, 18); ctx.textAlign='left';
+  }
+}
+function drawACWave(opts){
+  const canvas=el('graph-canvas'); if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const w=canvas.width,h=canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const padL=44,padR=10,padT=14,padB=26;
+  const plotW=w-padL-padR, plotH=h-padT-padB;
+  const midY=padT+plotH/2;
+  ctx.strokeStyle='rgba(180,200,255,0.18)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(padL,midY); ctx.lineTo(padL+plotW,midY); ctx.stroke();
+  ctx.strokeStyle='rgba(180,200,255,0.3)';
+  ctx.beginPath(); ctx.moveTo(padL,padT); ctx.lineTo(padL,padT+plotH); ctx.lineTo(padL+plotW,padT+plotH); ctx.stroke();
+  ctx.font="10px 'Space Mono', monospace"; ctx.fillStyle='rgba(200,215,255,0.55)';
+  ctx.fillText(opts.mode==='dc'?'Current vs time (constant)':'Current vs time (alternating)', padL, h-6);
+  ctx.strokeStyle=opts.mode==='dc'?'#4dffa0':'#5bc8ff'; ctx.lineWidth=2.2; ctx.beginPath();
+  const span=3.0; // fixed time window (s) so the curve itself visibly redraws as frequency changes
+  const f=opts.freq||1;
+  for(let i=0;i<=400;i++){
+    const tt=(i/400)*span;
+    let val;
+    if(opts.mode==='dc') val=1;
+    else val=Math.sin(2*Math.PI*f*tt);
+    const px=padL+(i/400)*plotW;
+    const py=midY-val*(plotH*0.42);
+    if(i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+  }
+  ctx.stroke();
+  const phase=((opts.t||0)%span)/span;
+  const markX=padL+phase*plotW;
+  const tAtMark=phase*span;
+  const markVal=opts.mode==='dc'?1:Math.sin(2*Math.PI*f*tAtMark);
+  const markY=midY-markVal*(plotH*0.42);
+  ctx.fillStyle='#ffc857'; ctx.beginPath(); ctx.arc(markX,markY,4.5,0,Math.PI*2); ctx.fill();
+}
+
+/* ================= TOPIC 7 — shared helpers ================= */
+const WIRE=0x5a6a90;
+function rint(a,b){ return a+Math.floor(Math.random()*(b-a+1)); }
+function cyl(r,h,c,o){ return new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,18),mat(c,o)); }
+function bx(w,h,d,c,o){ return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,o)); }
+function at(m,x,y,z,rz){ m.position.set(x,y,z||0); if(rz) m.rotation.z=rz; return m; }
+function txt(s,x,y,z,col,h){ const t=makeTextSprite(s,{color:col||'#ffffff',height:h||0.4}); t.position.set(x,y,z||0); return t; }
+function leg(x,y,len){ return at(cyl(0.03,len,0xc3c9d1,{metalness:0.8,roughness:0.3}),x,y,0); }
+function mkPath(pts){ const L=[0]; for(let i=1;i<pts.length;i++) L.push(L[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1])); return {pts,L,T:L[L.length-1]}; }
+function pathAt(p,t){ const d=(((t%1)+1)%1)*p.T; let i=1; while(i<p.L.length-1 && p.L[i]<d) i++; const f=(d-p.L[i-1])/((p.L[i]-p.L[i-1])||1); return [p.pts[i-1][0]+(p.pts[i][0]-p.pts[i-1][0])*f, p.pts[i-1][1]+(p.pts[i][1]-p.pts[i-1][1])*f]; }
+function pathParts(p,n,col){ const a=[]; for(let i=0;i<n;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),emat(col,0.9)); stage.add(m); a.push({t:i/n,m}); } a.path=p; pathMove(a,0,0); return a; }
+function pathMove(a,dt,spd){ a.forEach(q=>{ q.t=(((q.t+spd*dt)%1)+1)%1; const c=pathAt(a.path,q.t); q.m.position.set(c[0],c[1],0); }); }
+function loopPath(x0,x1,y0,y1){ return mkPath([[x0,y1],[x1,y1],[x1,y0],[x0,y0],[x0,y1]]); }
+function mkBar(col,w){ w=w||0.3; const m=bx(w,1,w,col,{emissive:col,emissiveIntensity:0.45}); stage.add(m); return m; }
+function setBar(m,x,base,val,k,z){ const h=Math.max(0.001,val*k); m.scale.y=h; m.position.set(x,base+h/2,z||0); }
+function mcq(pool,hint){ return { newQuestion(){ this.cur=pick(pool); return {prompt:this.cur.q,options:this.cur.opts}; }, check(i){ const ok=i===this.cur.correct; return {correct:ok,correctIdx:this.cur.correct,message:ok?'✅ Correct!':'❌ Not quite. '+hint}; } }; }
+/* Numeric challenge factory: gen() -> {p:promptHTML, a:answer, u:unit} */
+function numChal(gen){
+  let ans=0,unit='';
+  return {
+    chalInit(){
+      el('caption').style.display='none'; el('challenge-wrap').classList.add('s5-pos');
+      const g=gen(); ans=g.a; unit=g.u;
+      el('chal-prompt').innerHTML=g.p;
+      el('chal-body').innerHTML='<div class="chal-inputs-grid"><div class="chal-field"><label>Your answer ('+g.u+'):</label><input type="number" id="nc-ans" class="chal-input" step="0.01" placeholder="e.g. 2.5"></div></div>';
+      el('btn-chal-check').style.display=''; el('btn-chal-check').disabled=false;
+      el('chal-result').className=''; el('chal-result').style.display='none';
+    },
+    chalCheck(){
+      const i=el('nc-ans'); if(!i) return {correct:false,message:'⚠️ Enter your answer.'};
+      const v=parseFloat(i.value); if(isNaN(v)) return {correct:false,message:'⚠️ Please enter a number.'};
+      i.disabled=true; const ok=Math.abs(v-ans)<=Math.max(0.03*Math.abs(ans),0.02);
+      return {correct:ok,message:(ok?'✅ Correct! ':'❌ Not quite. ')+'The answer is '+fmt(ans,2)+' '+unit+'.'};
+    },
+    chalExit(){ el('caption').style.display=''; el('challenge-wrap').classList.remove('show','s5-pos'); el('btn-challenge-toggle').classList.remove('on'); }
+  };
+}
+
+/* ================= Circuit symbols (SVG) — used by panel + matching activity ================= */
+const SYM={
+  cell:'<path d="M0 22H35M45 22H80M35 9V35"/><path d="M45 15V29" stroke-width="5"/>',
+  battery:'<path d="M0 22H22M58 22H80M22 9V35M50 9V35"/><path d="M30 15V29M58 15V29" stroke-width="5"/><path d="M30 22H50" stroke-dasharray="3 3"/>',
+  switch:'<path d="M0 22H20M60 22H80M20 22L56 6"/><circle cx="20" cy="22" r="2.5" fill="#dfeaff"/><circle cx="60" cy="22" r="2.5" fill="#dfeaff"/>',
+  lamp:'<path d="M0 22H24M56 22H80"/><circle cx="40" cy="22" r="16"/><path d="M28.7 10.7L51.3 33.3M51.3 10.7L28.7 33.3"/>',
+  resistor:'<path d="M0 22H20M60 22H80"/><rect x="20" y="14" width="40" height="16"/>',
+  variable:'<path d="M0 22H20M60 22H80"/><rect x="20" y="14" width="40" height="16"/><path d="M26 38L56 6M56 6L49 8M56 6L54 13"/>',
+  divider:'<path d="M0 30H20M60 30H80"/><rect x="20" y="22" width="40" height="16"/><path d="M40 3V21M40 21L36 15M40 21L44 15"/>',
+  ldr:'<path d="M0 24H20M60 24H80"/><rect x="20" y="16" width="40" height="16"/><circle cx="40" cy="24" r="17"/><path d="M8 4L20 14M20 14L13 13M20 14L19 7M2 12L14 22M14 22L7 21M14 22L13 15"/>',
+  thermistor:'<path d="M0 22H20M60 22H80"/><rect x="20" y="14" width="40" height="16"/><path d="M22 38H30L56 6"/>',
+  diode:'<path d="M0 22H28M52 22H80"/><path d="M28 8V36L52 22Z"/><path d="M52 8V36"/>',
+  led:'<path d="M0 28H28M52 28H80"/><path d="M28 14V42L52 28Z"/><path d="M52 14V42"/><path d="M46 12L58 2M54 15L66 5M58 2L52 3M58 2L57 8M66 5L60 6M66 5L65 11"/>',
+  ammeter:'<path d="M0 22H24M56 22H80"/><circle cx="40" cy="22" r="16"/><text x="40" y="29" text-anchor="middle" font-size="19" font-family="monospace" font-weight="700" fill="#dfeaff" stroke="none">A</text>',
+  voltmeter:'<path d="M0 22H24M56 22H80"/><circle cx="40" cy="22" r="16"/><text x="40" y="29" text-anchor="middle" font-size="19" font-family="monospace" font-weight="700" fill="#dfeaff" stroke="none">V</text>',
+  fuse:'<path d="M0 22H20M60 22H80"/><rect x="20" y="15" width="40" height="14"/><path d="M20 22H60"/>',
+  motor:'<path d="M0 22H24M56 22H80"/><circle cx="40" cy="22" r="16"/><text x="40" y="29" text-anchor="middle" font-size="19" font-family="monospace" font-weight="700" fill="#dfeaff" stroke="none">M</text>',
+  transformer:'<path d="M8 8H26M8 36H26M72 8H54M72 36H54"/><path d="M26 8a4 4 0 0 1 0 7a4 4 0 0 1 0 7a4 4 0 0 1 0 7a4 4 0 0 1 0 7M54 8a4 4 0 0 0 0 7a4 4 0 0 0 0 7a4 4 0 0 0 0 7a4 4 0 0 0 0 7"/><path d="M38 6V38M42 6V38"/>',
+  relay:'<rect x="2" y="14" width="26" height="16"/><path d="M15 14V3M15 30V41M60 3V13M60 41V30L70 12"/><path d="M28 22H52" stroke-dasharray="3 3"/>'
+};
+function symSVG(id){ return '<svg viewBox="0 0 80 44" fill="none" stroke="#dfeaff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+SYM[id]+'</svg>'; }
+
+/* ================= 3D component models ================= */
+const C3D={
+  cell(){ const g=new THREE.Group(); g.add(batteryMesh(0,0)); return g; },
+  battery(){ const g=new THREE.Group(); g.add(batteryMesh(-0.5,0)); g.add(batteryMesh(0.5,0)); return g; },
+  switch(){ const g=new THREE.Group(); g.add(bx(2.4,0.14,0.8,0x2a3140)); [-0.95,0.95].forEach(x=>g.add(at(cyl(0.12,0.3,0xc3c9d1,{metalness:0.8}),x,0.2,0))); g.add(at(bx(2.0,0.08,0.18,0xffc857),0,0.75,0,0.4)); return g; },
+  lamp(){ const g=new THREE.Group(); const b=bulbMesh(0,0.25); g.add(b); g.userData.glass=b.userData.glass; g.userData.fil=b.userData.filament; return g; },
+  resistor(){ const g=new THREE.Group(); const r=resistorMesh(0,0,'R'); r.rotation.z=Math.PI/2; r.scale.setScalar(1.6); g.add(r); g.add(at(cyl(0.03,0.9,0xc3c9d1),-1.25,0,0,Math.PI/2)); g.add(at(cyl(0.03,0.9,0xc3c9d1),1.25,0,0,Math.PI/2)); return g; },
+  variable(){ const g=C3D.resistor(); g.add(at(cyl(0.025,2.0,0xffc857),0,0.9,0,-0.7)); g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.13,0.32,12),mat(0xffc857)),0.66,1.72,0,-0.7)); return g; },
+  divider(){ const g=C3D.resistor(); g.add(at(cyl(0.025,1.0,0xffc857),0,1.2,0)); g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.13,0.32,12),mat(0xffc857)),0,0.64,0,Math.PI)); return g; },
+  ldr(){ const g=new THREE.Group(); const d=cyl(0.8,0.14,0xd9b36a,{roughness:0.5}); d.rotation.x=Math.PI/2; g.add(d); const t=new THREE.Mesh(new THREE.TorusGeometry(0.5,0.045,8,30),mat(0x6b3b12)); t.position.z=0.09; g.add(t); g.add(leg(-0.3,-1.2,0.9)); g.add(leg(0.3,-1.2,0.9)); [[-1.3,1.2],[-1.55,0.7],[-0.9,1.55]].forEach(p=>g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.1,0.34,10),emat(0xffe066,1.2)),p[0],p[1],0,-3*Math.PI/4))); return g; },
+  thermistor(){ const g=new THREE.Group(); const d=cyl(0.55,0.2,0x2850a0,{roughness:0.4}); d.rotation.x=Math.PI/2; g.add(d); const b=new THREE.Mesh(new THREE.SphereGeometry(0.22,12,10),emat(0xff7a3a,0.8)); b.position.z=0.14; g.add(b); g.add(leg(-0.25,-1.0,0.9)); g.add(leg(0.25,-1.0,0.9)); return g; },
+  diode(){ const g=new THREE.Group(); const b=cyl(0.3,1.4,0x14161c); b.rotation.z=Math.PI/2; g.add(b); const band=cyl(0.31,0.18,0xd7dde3,{metalness:0.7}); band.rotation.z=Math.PI/2; band.position.x=0.5; g.add(band); g.add(at(cyl(0.03,1.2,0xc3c9d1),-1.3,0,0,Math.PI/2)); g.add(at(cyl(0.03,1.2,0xc3c9d1),1.3,0,0,Math.PI/2)); g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.14,0.4,12),emat(0xffc857,0.9)),0,0.62,0,-Math.PI/2)); return g; },
+  led(){ const g=new THREE.Group(); const dm=new THREE.MeshStandardMaterial({color:0xff3b4a,emissive:0xff2030,emissiveIntensity:0.2,transparent:true,opacity:0.85}); const dome=new THREE.Mesh(new THREE.SphereGeometry(0.5,20,14,0,Math.PI*2,0,Math.PI/2),dm); dome.position.y=0.2; g.add(dome); g.add(at(cyl(0.5,0.4,0xff3b4a,{transparent:true,opacity:0.8}),0,0,0)); g.add(at(cyl(0.58,0.06,0xff6b78),0,-0.2,0)); g.add(leg(-0.2,-0.85,1.3)); g.add(leg(0.2,-0.65,0.9)); g.userData.glass={material:dm}; return g; },
+  meter(L,c){ const g=new THREE.Group(); const d=cyl(0.9,0.4,0x232b3a); d.rotation.x=Math.PI/2; g.add(d); const f=cyl(0.75,0.05,0xeef4ff); f.rotation.x=Math.PI/2; f.position.z=0.2; g.add(f); g.add(txt(L,0,-0.15,0.27,'#0a0d16',0.7)); const n=bx(0.05,0.6,0.02,0xff5e72); n.position.set(0.1,0.15,0.26); n.rotation.z=-0.5; g.add(n); [-0.4,0.4].forEach(x=>g.add(at(cyl(0.08,0.3,c),x,-1.0,0))); return g; },
+  ammeter(){ return C3D.meter('A',0xffc857); },
+  voltmeter(){ return C3D.meter('V',0x5bc8ff); },
+  fuse(){ const g=new THREE.Group(); const t=cyl(0.32,1.9,0xcfe9ff,{transparent:true,opacity:0.35,roughness:0.1}); t.rotation.z=Math.PI/2; g.add(t); [-1,1].forEach(s=>{ const c=cyl(0.35,0.35,0xc3c9d1,{metalness:0.85,roughness:0.3}); c.rotation.z=Math.PI/2; c.position.x=s*0.95; g.add(c); }); const w=cyl(0.025,1.7,0xe8e8e8); w.rotation.z=Math.PI/2; g.add(w); g.userData.wire=w; g.userData.tube=t; return g; },
+  motor(){ const g=new THREE.Group(); const b=cyl(0.7,1.6,0x44506a,{metalness:0.4}); b.rotation.z=Math.PI/2; g.add(b); g.add(at(cyl(0.1,0.9,0xc3c9d1,{metalness:0.8}),1.2,0,0,Math.PI/2)); g.add(txt('M',0,0,0.74,'#ffffff',0.6)); return g; },
+  transformer(){ const g=new THREE.Group(); [-1,1].forEach(s=>{ g.add(at(bx(0.35,2.0,0.5,0x8892a6,{metalness:0.5}),s*1.0,0,0)); g.add(at(cyl(0.55,1.1,0xc87d43,{metalness:0.4}),s*1.0,0,0)); }); [-1,1].forEach(s=>g.add(at(bx(2.35,0.3,0.5,0x8892a6,{metalness:0.5}),0,s*0.95,0))); return g; },
+  relay(){ const g=new THREE.Group(); g.add(bx(2.6,0.9,1.2,0x1b2a48)); g.add(at(cyl(0.4,0.8,0xc87d43),-0.6,0.8,0)); g.add(at(bx(0.1,0.1,0.1,0xc3c9d1),0.7,0.55,0)); g.add(at(bx(1.0,0.07,0.15,0xffc857),0.8,0.95,0,0.3)); [-0.9,0,0.9].forEach(x=>g.add(leg(x,-0.9,0.9))); return g; }
+};
+const COMPS=[
+  {id:'cell',name:'Cell',role:'Source of e.m.f. (one cell)',fact:'Long line = +, short thick line = −',color:'#5bc8ff'},
+  {id:'battery',name:'Battery',role:'Two or more cells in series',fact:'Combined e.m.f. = sum of each e.m.f.',color:'#ffc857'},
+  {id:'switch',name:'Switch',role:'Opens / closes the circuit',fact:'Open switch = break, no current',color:'#4dffa0'},
+  {id:'lamp',name:'Lamp',role:'Lights when current flows',fact:'Filament heats up and glows',color:'#b57aff'},
+  {id:'resistor',name:'Fixed resistor',role:'Limits the current',fact:'V = IR',color:'#ff5e72'},
+  {id:'variable',name:'Variable resistor',role:'Changes the current in a circuit',fact:'Alters the resistance in use',color:'#5bc8ff'},
+  {id:'divider',name:'Potential divider',role:'Gives a smaller, adjustable p.d.',fact:'Wiper picks off part of the supply p.d.',color:'#ffc857'},
+  {id:'ldr',name:'LDR',role:'Light-dependent resistor',fact:'More light → resistance decreases',color:'#4dffa0'},
+  {id:'thermistor',name:'Thermistor (NTC)',role:'Temperature-dependent resistor',fact:'Hotter → resistance decreases',color:'#b57aff'},
+  {id:'diode',name:'Diode',role:'Current in one direction only',fact:'Conducts in the direction of the arrow',color:'#ff5e72'},
+  {id:'led',name:'LED',role:'Light-emitting diode',fact:'Lights only if current flows forwards',color:'#5bc8ff'},
+  {id:'ammeter',name:'Ammeter',role:'Measures current',fact:'Connected in SERIES',color:'#ffc857'},
+  {id:'voltmeter',name:'Voltmeter',role:'Measures potential difference',fact:'Connected in PARALLEL',color:'#4dffa0'},
+  {id:'fuse',name:'Fuse',role:'Cuts off a too-large current',fact:'Thin wire melts when I is too big',color:'#b57aff'},
+  {id:'motor',name:'Motor',role:'Electrical → kinetic energy',fact:'Shaft turns when current flows',color:'#ff5e72'},
+  {id:'transformer',name:'Transformer',role:'Changes an a.c. voltage',fact:'Two coils on one iron core',color:'#5bc8ff'},
+  {id:'relay',name:'Relay',role:'Switch worked by an electromagnet',fact:'Small current switches a big one',color:'#ffc857'}
+];
+
+/* ================= S1 — Components & symbols (KPI 7.1) ================= */
+const s1={i:0,g:null};
+function s1_build(){
+  clearStage(); const c=COMPS[s1.i];
+  stage.add(at(cyl(2.0,0.14,0x1a2540),0,-1.9,0));
+  const g=C3D[c.id](); g.position.y=0.1; if(c.id==='meter') g.position.y=0.4; stage.add(g); s1.g=g;
+  stage.add(txt(c.name,0,2.2,0,'#ffc857',0.55));
+  const sb=el('sym-box'); if(sb) sb.innerHTML=symSVG(c.id);
+  const sel=el('s1-sel'); if(sel) sel.value=s1.i;
+}
+function s1_tick(dt){ if(s1.g) s1.g.rotation.y+=dt*0.7; }
+function s1_hud(){ const c=COMPS[s1.i]; return [{l:'Component',v:c.name,c:c.color},{l:'Job in a circuit',v:c.role,c:'#5bc8ff'},{l:'Remember',v:c.fact,c:'#4dffa0'}]; }
+const s1_challenge=mcq([
+  {q:'Which component\'s resistance decreases as the light intensity increases?',opts:['LDR','Thermistor','Fixed resistor','Diode'],correct:0},
+  {q:'Which component allows current to flow in one direction only?',opts:['Diode','Resistor','Switch','Ammeter'],correct:0},
+  {q:'Which component is a switch that works using an electromagnet?',opts:['Relay','Fuse','Transformer','Motor'],correct:0},
+  {q:'The resistance of an NTC thermistor ______ as its temperature rises.',opts:['decreases','increases','stays the same','doubles'],correct:0},
+  {q:'Which meter must be connected in series with a component?',opts:['Ammeter','Voltmeter','Both','Neither'],correct:0},
+  {q:'Which component changes the current in a circuit by altering its resistance?',opts:['Variable resistor','Cell','Lamp','Diode'],correct:0}
+],'Check the component\'s function in the panel on the right, then try another.');
+
+/* ---------- bar / label / lamp helpers ---------- */
+function setLbl(o,text,x,y,z){ if(o.last!==text){ if(o.s){ stage.remove(o.s); o.s.material.map.dispose(); o.s.material.dispose(); } o.s=txt(text,x,y,z,o.col,0.26); stage.add(o.s); o.last=text; } o.s.position.set(x,y,z); }
+function mkLbls(cols){ return cols.map(c=>({s:null,last:'',col:c})); }
+function mkHalo(col,r){ return new THREE.Mesh(new THREE.SphereGeometry(r,16,12),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); }
+function setGlow(g,halo,b){ g.glass.material.emissiveIntensity=0.1+1.8*b; if(g.filament) g.filament.material.emissiveIntensity=0.2+2.6*b; halo.material.opacity=0.45*b; halo.scale.setScalar(0.6+0.5*b); }
+/* capsule lamp: glass bulb with a filament and two metal terminal caps (top and bottom, end at ±0.62) */
+function lampCap(){
+  const g=new THREE.Group();
+  const glass=new THREE.Mesh(new THREE.SphereGeometry(0.42,18,14),new THREE.MeshStandardMaterial({color:0xfff6d8,emissive:0xffcc55,emissiveIntensity:0.1,transparent:true,opacity:0.55,roughness:0.2})); g.add(glass);
+  const fil=new THREE.Mesh(new THREE.TorusKnotGeometry(0.1,0.018,40,6,2,3),emat(0xffe9a8,0.2)); g.add(fil);
+  [-1,1].forEach(s=>{ g.add(at(cyl(0.14,0.2,0xc3c9d1,{metalness:0.85,roughness:0.3}),0,s*0.52,0)); g.add(at(cyl(0.02,0.3,0xc3c9d1),0,s*0.3,0)); });
+  g.userData.glass=glass; g.userData.filament=fil; return g;
+}
+/* LED with bent legs ending at x = ±0.9 (anode + on the left, cathode − on the right) */
+function ledTerm(){
+  const g=new THREE.Group();
+  const dm=new THREE.MeshStandardMaterial({color:0xff3b4a,emissive:0xff2030,emissiveIntensity:0.1,transparent:true,opacity:0.85});
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.45,20,14,0,Math.PI*2,0,Math.PI/2),dm),0,0.1,0));
+  g.add(at(cyl(0.45,0.3,0xff3b4a,{transparent:true,opacity:0.8}),0,-0.05,0)); g.add(at(cyl(0.52,0.05,0xff6b78),0,-0.2,0));
+  /* anode (+) = LONG leg on the left, cathode (−) = SHORT leg on the right */
+  g.add(wireSegment(-0.2,-0.2,-0.2,-0.45,0xff9aa5)); g.add(wireSegment(-0.2,-0.45,-1.3,-0.45,0xff9aa5));
+  g.add(wireSegment(0.2,-0.2,0.2,-0.45,0x9fd8ff)); g.add(wireSegment(0.2,-0.45,0.65,-0.45,0x9fd8ff));
+  g.add(txt('long leg  +',-0.8,-0.85,0,'#ff5e72',0.3)); g.add(txt('short  −',0.45,-0.85,0,'#5bc8ff',0.3));
+  g.userData.glass={material:dm}; return g;
+}
+
+/* ================= S2 — Diodes & LEDs (KPI 7.2) ================= */
+const s2={x0:-3.2,x1:3.2,y0:-1.4,y1:1.4,flip:false,mode:'diode',parts:null,lamp:null,halo:null};
+function s2_V(){ return parseFloat(el('s2-V')?.value||6); }
+function s2_I(){ if(s2.flip) return 0; const V=s2_V(); return s2.mode==='led'?Math.max(0,(V-2)/220):Math.max(0,(V-0.7)/6); }
+function s2_Imax(){ return s2.mode==='led'?10/220:11.3/6; }
+function s2_build(){
+  clearStage(); const {x0,x1,y0,y1}=s2, led=s2.mode==='led', W=(a,b,c,d)=>stage.add(wireSegment(a,b,c,d,WIRE));
+  W(x0,y0,x1,y0); W(x0,y0,x0,y1); W(x1,y0,x1,y1); stage.add(batteryMesh(x0,0));
+  const a=led?C3D.resistor():C3D.diode(); a.scale.setScalar(0.65); a.position.set(-1.2,y1,0); const ea=led?1.105:1.235;
+  if(!led && s2.flip) a.rotation.y=Math.PI; stage.add(a); W(x0,y1,-1.2-ea,y1);
+  stage.add(txt(led?'resistor':'diode',-1.2,y1+0.75,0,'#ffc857',0.32));
+  if(led){
+    const L=ledTerm(); L.position.set(1.9,y1+0.45,0); if(s2.flip) L.rotation.y=Math.PI; stage.add(L); s2.lamp=L;
+    W(-1.2+ea,y1,s2.flip?1.25:0.6,y1); W(s2.flip?3.2:2.55,y1,x1,y1); s2.halo=mkHalo(0xff3040,0.95); s2.halo.position.set(1.9,y1+0.5,0);
+    stage.add(txt('LED',1.9,y1+1.35,0,'#ffc857',0.32));
+  } else {
+    const L=lampCap(); L.rotation.z=Math.PI/2; L.position.set(1.9,y1,0); stage.add(L); s2.lamp=L;
+    W(-1.2+ea,y1,1.28,y1); W(2.52,y1,x1,y1); s2.halo=mkHalo(0xffcc55,1.0); s2.halo.position.set(1.9,y1,0);
+    stage.add(txt('lamp',1.9,y1+0.95,0,'#ffc857',0.32));
+  }
+  stage.add(s2.halo); s2.parts=pathParts(loopPath(x0,x1,y0,y1),16,0x5bc8ff);
+}
+function s2_tick(dt){
+  const I=s2_I(), b=clamp(I/s2_Imax(),0,1);
+  setGlow(s2.lamp.userData,s2.halo,b);
+  pathMove(s2.parts,dt,I>0?0.04+0.3*b:0); s2.parts.forEach(p=>p.m.material.emissiveIntensity=I>0?0.9:0.1);
+}
+function s2_hud(){
+  const V=s2_V(), led=s2.mode==='led', Vf=led?2:0.7, I=s2_I(), b=clamp(I/s2_Imax(),0,1), nm=led?'LED':'Diode';
+  const st=s2.flip?['Reversed → blocks, no current','#ff5e72']:(V<Vf?['Forward, but p.d. too small','#ffc857']:['Forward-biased → conducts','#4dffa0']);
+  return [{l:'Battery p.d.',v:fmt(V,1)+' V',c:'#ffc857'},{l:nm,v:st[0],c:st[1]},
+    {l:'Current',v:led?fmt(I*1000,1)+' mA':fmt(I,2)+' A',c:'#5bc8ff'},{l:(led?'LED':'Lamp')+' brightness',v:Math.round(b*100)+' %',c:b>0?'#4dffa0':'#ff5e72'}];
+}
+
+const s2_challenge=mcq([
+  {q:'A diode is connected to a battery the wrong way round. What happens?',opts:['No current flows','A large current flows','The diode glows','The current doubles'],correct:0},
+  {q:'An LED will light only when...',opts:['current flows through it in the forward direction','it is connected either way round','the current is zero','it is connected in parallel with the battery'],correct:0},
+  {q:'Conventional current flows through a diode in the direction...',opts:['of the arrow in its symbol','against the arrow','both ways equally','at right angles to the arrow'],correct:0},
+  {q:'An LED is a special type of...',opts:['diode','resistor','fuse','relay'],correct:0},
+  {q:'The brighter an LED glows, the ______ the current through it.',opts:['larger','smaller','less steady','zero'],correct:0}
+],'A diode conducts only in the direction of its arrow (forward bias).');
+
+/* ================= S3 — Series circuits (KPI 7.3, 7.4, 7.6, 7.7, 7.13) ================= */
+const BC=['#ffc857','#5bc8ff','#4dffa0','#ff7ad9'], BH=[0xffc857,0x5bc8ff,0x4dffa0,0xff7ad9], BZ=-1.7;
+const s3={x0:-2.6,x1:2.6,y0:-1.4,y1:1.4,xs:[-1.5,0,1.5],bars:[],lbl:[],parts:null};
+function s3_V(){ return parseFloat(el('s3-V')?.value||6); }
+function s3_R(i){ return parseFloat(el('s3-R'+i)?.value||[4,6,2][i-1]); }
+function s3_build(){
+  clearStage(); const {x0,x1,y0,y1,xs}=s3;
+  stage.add(buildLoopWires(x0,x1,y0,y1,WIRE)); stage.add(batteryMesh(x0,0));
+  xs.forEach((x,i)=>{ const r=resistorMesh(0,0,'R'); r.remove(r.children[r.children.length-1]); r.rotation.z=Math.PI/2; r.position.set(x,y1,0); stage.add(r); stage.add(txt('R'+(i+1),x,y1+0.65,0,BC[i+1],0.4)); });
+  s3.bars=BH.map(c=>mkBar(c,0.5)); s3.lbl=mkLbls(BC);
+  s3.parts=pathParts(loopPath(x0,x1,y0,y1),16,0x5bc8ff);
+}
+function s3_tick(dt){
+  const V=s3_V(), R=[1,2,3].map(s3_R), Rt=R[0]+R[1]+R[2], I=V/Rt, {x0,y0,xs}=s3, base=y0+0.05;
+  pathMove(s3.parts,dt,clamp(I*0.35,0.03,0.7));
+  const vals=[V,I*R[0],I*R[1],I*R[2]], nm=['V','V1','V2','V3'], px=[x0].concat(xs);
+  vals.forEach((v,i)=>{ setBar(s3.bars[i],px[i],base,v,0.2,BZ); setLbl(s3.lbl[i],nm[i]+' = '+fmt(v,2)+' V',px[i],base+Math.max(v*0.2,0.05)+0.35,BZ); });
+}
+function s3_hud(){
+  const V=s3_V(), R=[1,2,3].map(s3_R), Rt=R[0]+R[1]+R[2], I=V/Rt, v=R.map(r=>I*r);
+  return [{l:'Battery p.d. V',v:fmt(V,1)+' V',c:BC[0]},
+    {l:'R = R₁ + R₂ + R₃',v:fmt(Rt,1)+' Ω',c:'#ddeeff'},
+    {l:'Current (A₁ = A₂ = A₃)',v:fmt(I,3)+' A',c:'#b57aff'},
+    {l:'V1 = IR₁',v:fmt(v[0],2)+' V',c:BC[1]},{l:'V2 = IR₂',v:fmt(v[1],2)+' V',c:BC[2]},{l:'V3 = IR₃',v:fmt(v[2],2)+' V',c:BC[3]},
+    {l:'V1 + V2 + V3',v:fmt(v[0]+v[1]+v[2],2)+' V (= V)',c:'#ff5e72'}];
+}
+const s3_chal=numChal(()=>{
+  const R1=pick([2,3,4,5,6,8,10]), R2=pick([2,3,4,6,8,12]), V=pick([6,9,12,18,24]), t=rint(0,2);
+  const base='<p>Two resistors, <b>R₁ = '+R1+' Ω</b> and <b>R₂ = '+R2+' Ω</b>, are connected <b>in series</b> to a <b>'+V+' V</b> supply.</p>';
+  if(t===0) return {p:base+'<p>Calculate their combined resistance.</p>',a:R1+R2,u:'Ω'};
+  if(t===1) return {p:base+'<p>Calculate the current in the circuit.</p>',a:V/(R1+R2),u:'A'};
+  return {p:base+'<p>Calculate the p.d. across R₂.</p>',a:V/(R1+R2)*R2,u:'V'};
+});
+
+/* ================= S4 — Parallel circuits (KPI 7.5, 7.8–7.12) ================= */
+const s4={x0:-2.6,y0:-1.4,y1:1.4,xa:0.5,xb:2.0,open:false,pa:null,pb:null,lamps:[],halos:[],bars:[],lbl:[]};
+function s4_V(){ return parseFloat(el('s4-V')?.value||6); }
+function s4_R(i){ return parseFloat(el('s4-R'+i)?.value||[6,12][i-1]); }
+/* Parallel-circuit charge flow: dots speed ∝ current in their section; trunk dots split at the junction */
+const S4COL=[0xffc857,0x5bc8ff,0x4dffa0];
+function s4_parts(){
+  const {x0,y0,y1,xa,xb}=s4;
+  s4.segs=[mkPath([[xa,y0],[x0,y0],[x0,y1],[xa,y1]]),mkPath([[xa,y1],[xa,y0]])];
+  if(!s4.open) s4.segs.push(mkPath([[xa,y1],[xb,y1],[xb,y0],[xa,y0]]));
+  s4.ps=[]; s4.sent=[0,0];
+  s4.segs.forEach((p,k)=>{ const n=Math.round(p.T); for(let i=0;i<n;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(0.09,10,8),emat(S4COL[k],0.9)); stage.add(m); s4.ps.push({m,seg:k,d:(i+0.5)/n*p.T}); } });
+  s4_move(0,[0,0,0]);
+}
+function s4_move(dt,I){
+  const c=0.7;
+  s4.ps.forEach(q=>{
+    q.d+=c*I[q.seg]*dt; let p=s4.segs[q.seg];
+    while(q.d>=p.T){
+      q.d-=p.T;
+      if(q.seg===0){ let k=1; if(s4.segs.length>2 && s4.sent[0]/(I[1]||1e-9)>s4.sent[1]/(I[2]||1e-9)) k=2; s4.sent[k-1]++; q.seg=k; } else q.seg=0;
+      p=s4.segs[q.seg]; q.m.material.color.setHex(S4COL[q.seg]); q.m.material.emissive.setHex(S4COL[q.seg]);
+    }
+    const pt=pathAt(p,q.d/p.T); q.m.position.set(pt[0],pt[1],0);
+  });
+}
+function s4_build(){
+  clearStage(); const {x0,y0,y1,xa,xb}=s4, W=(a,b,c,d)=>stage.add(wireSegment(a,b,c,d,WIRE));
+  W(x0,y1,xb,y1); W(x0,y0,xb,y0); W(x0,y0,x0,y1); stage.add(batteryMesh(x0,0)); s4.lamps=[]; s4.halos=[];
+  [xa,xb].forEach((x,k)=>{
+    W(x,y1,x,0.62); W(x,y0,x,-0.62);
+    if(k===1 && s4.open){ stage.add(txt('lamp 2 removed',x,0,0,'#ff5e72',0.3)); s4.lamps.push(null); s4.halos.push(null); return; }
+    const L=lampCap(); L.position.set(x,0,0); stage.add(L); s4.lamps.push(L);
+    const h=mkHalo(0xffcc55,0.95); h.position.set(x,0,0); stage.add(h); s4.halos.push(h);
+    stage.add(txt('R'+(k+1),x+0.8,0,0,BC[k+1],0.4));
+  });
+  [[xa,y1],[xa,y0]].forEach(p=>{ const j=new THREE.Mesh(new THREE.SphereGeometry(0.11,12,10),emat(0xffc857,0.8)); j.position.set(p[0],p[1],0); stage.add(j); });
+  s4_parts();
+  s4.bars=[BH[0],BH[1],BH[2]].map(c=>mkBar(c,0.5)); s4.lbl=mkLbls([BC[0],BC[1],BC[2]]);
+}
+function s4_tick(dt){
+  const V=s4_V(), I1=V/s4_R(1), I2=s4.open?0:V/s4_R(2), I=I1+I2, base=s4.y0+0.05;
+  s4_move(dt,[I,I1,I2]);
+  [I1,I2].forEach((x,k)=>{ const L=s4.lamps[k]; if(L) setGlow(L.userData,s4.halos[k],clamp(x/3,0,1)); });
+  const px=[-1.3,s4.xa,s4.xb], vals=[I,I1,I2], nm=['I','I1','I2'];
+  vals.forEach((v,i)=>{ setBar(s4.bars[i],px[i],base,v,0.2,BZ); setLbl(s4.lbl[i],nm[i]+' = '+fmt(v,2)+' A',px[i],base+Math.max(v*0.2,0.05)+0.35,BZ); });
+}
+function s4_hud(){
+  const V=s4_V(), R1=s4_R(1), R2=s4_R(2), I1=V/R1, I2=s4.open?0:V/R2, I=I1+I2, Rt=V/I;
+  return [{l:'p.d. across each branch',v:fmt(V,1)+' V (same)',c:'#ddeeff'},
+    {l:'I1 = V/R₁',v:fmt(I1,2)+' A',c:BC[1]},
+    {l:'I2 = V/R₂',v:s4.open?'0 A (open)':fmt(I2,2)+' A',c:BC[2]},
+    {l:'I = I1 + I2',v:fmt(I,2)+' A',c:BC[0]},
+    {l:'Combined R = V/I',v:fmt(Rt,2)+' Ω',c:'#ff5e72'},
+    {l:'Smaller of R₁, R₂',v:fmt(s4.open?R1:Math.min(R1,R2),1)+' Ω (R is less!)',c:'#ddeeff'}];
+}
+const s4_chal=numChal(()=>{
+  const pr=pick([[6,12],[3,6],[4,12],[10,10],[20,5],[2,2],[6,3],[12,12]]), V=pick([6,12,24]), t=rint(0,1), Rt=pr[0]*pr[1]/(pr[0]+pr[1]);
+  const base='<p>Two resistors, <b>R₁ = '+pr[0]+' Ω</b> and <b>R₂ = '+pr[1]+' Ω</b>, are connected <b>in parallel</b> across a <b>'+V+' V</b> supply.</p>';
+  return t===0? {p:base+'<p>Calculate their combined resistance.</p>',a:Rt,u:'Ω'} : {p:base+'<p>Calculate the total current from the supply.</p>',a:V/Rt,u:'A'};
+});
+
+/* ================= S5 — Potential divider (KPI 7.14, 7.15) ================= */
+const s5={x0:-2.6,x1:2.6,y0:-1.4,y1:1.4,mode:'fixed',b1:null,b2:null,bars:[],lbl:[],parts:null,arrow:null};
+function s5_V(){ return parseFloat(el('s5-V')?.value||12); }
+function s5_Rs(){
+  if(s5.mode==='var'){ const p=parseFloat(el('s5-p')?.value||0.5); return [12*(1-p),12*p]; }
+  return [parseFloat(el('s5-R1')?.value||4),parseFloat(el('s5-R2')?.value||8)];
+}
+function s5_build(){
+  clearStage(); const {x0,x1,y0,y1}=s5;
+  stage.add(buildLoopWires(x0,x1,y0,y1,WIRE)); stage.add(batteryMesh(x0,0));
+  s5.b1=cyl(0.22,1,BH[1]); s5.b1.rotation.z=Math.PI/2; s5.b1.position.set(-1.0,y1,0); stage.add(s5.b1);
+  s5.b2=cyl(0.22,1,BH[2]); s5.b2.rotation.z=Math.PI/2; s5.b2.position.set(1.0,y1,0); stage.add(s5.b2);
+  stage.add(txt('R1',-1.0,y1+0.55,0,BC[1],0.4)); stage.add(txt('R2',1.0,y1+0.55,0,BC[2],0.4));
+  s5.arrow=new THREE.Mesh(new THREE.ConeGeometry(0.14,0.34,12),mat(0xffc857)); s5.arrow.rotation.z=Math.PI; s5.arrow.position.set(0,y1+0.3,0); stage.add(s5.arrow);
+  stage.add(txt('V out',0,y1+0.95,0,'#ffc857',0.3));
+  s5.bars=[BH[0],BH[1],BH[2]].map(c=>mkBar(c,0.5)); s5.lbl=mkLbls([BC[0],BC[1],BC[2]]);
+  s5.parts=pathParts(loopPath(x0,x1,y0,y1),14,0x5bc8ff);
+}
+function s5_tick(dt){
+  const V=s5_V(), R=s5_Rs(), Rt=R[0]+R[1], I=V/Rt, {x0,y0}=s5, base=y0+0.05;
+  pathMove(s5.parts,dt,clamp(I*0.3,0.03,0.6));
+  s5.b1.scale.y=clamp(R[0]/6,0.4,1.9); s5.b2.scale.y=clamp(R[1]/6,0.4,1.9);
+  s5.b1.position.x=-0.1-s5.b1.scale.y/2; s5.b2.position.x=0.1+s5.b2.scale.y/2;
+  const px=[x0,s5.b1.position.x,s5.b2.position.x], vals=[V,I*R[0],I*R[1]], nm=['V','V1','V2'];
+  vals.forEach((v,i)=>{ setBar(s5.bars[i],px[i],base,v,0.17,BZ); setLbl(s5.lbl[i],nm[i]+' = '+fmt(v,2)+' V',px[i],base+Math.max(v*0.17,0.05)+0.35,BZ); });
+}
+function s5_hud(){
+  const V=s5_V(), R=s5_Rs(), Rt=R[0]+R[1], I=V/Rt, V1=I*R[0], V2=I*R[1];
+  return [{l:'Supply p.d. V',v:fmt(V,1)+' V',c:BC[0]},
+    {l:'R₁ / R₂',v:fmt(R[0],1)+' Ω / '+fmt(R[1],1)+' Ω',c:'#ddeeff'},
+    {l:'V1 across R₁',v:fmt(V1,2)+' V',c:BC[1]},{l:'V2 across R₂ (output)',v:fmt(V2,2)+' V',c:BC[2]},
+    {l:'V1 / V2',v:fmt(V1/V2,2),c:'#b57aff'},{l:'R₁ / R₂',v:fmt(R[0]/R[1],2)+'  (equal!)',c:'#ff5e72'}];
+}
+const s5_chal=numChal(()=>{
+  const R1=pick([2,3,4,6,8,10]), R2=pick([2,3,4,6,8,12]), V=pick([6,9,12,18]), t=rint(0,1);
+  const base='<p>A potential divider is made of <b>R₁ = '+R1+' Ω</b> and <b>R₂ = '+R2+' Ω</b> in series across a <b>'+V+' V</b> supply.</p>';
+  return t===0? {p:base+'<p>Use V₁/V₂ = R₁/R₂ to find the p.d. across R₂.</p>',a:V*R2/(R1+R2),u:'V'} : {p:base+'<p>Use V₁/V₂ = R₁/R₂ to find the p.d. across R₁.</p>',a:V*R1/(R1+R2),u:'V'};
+});
+
+/* ================= Chapter 1 quiz bank (KPI 7.1–7.15) ================= */
+const QUIZ1={
+  easy:[
+    {kpi:'7.1', q:'The resistance of an LDR ______ as the light intensity on it increases.', opts:['decreases','increases','stays constant','becomes infinite'], correct:0, exp:'An LDR (light-dependent resistor) has a high resistance in the dark and a low resistance in bright light.'},
+    {kpi:'7.1', q:'The resistance of an NTC thermistor ______ as its temperature increases.', opts:['decreases','increases','stays constant','doubles'], correct:0, exp:'NTC = negative temperature coefficient: hotter means lower resistance.'},
+    {kpi:'7.2', q:'A diode allows current to flow...', opts:['in one direction only','in both directions equally','only when it is cold','only in the dark'], correct:0, exp:'A diode conducts in the direction of the arrow in its symbol and blocks the opposite direction.'},
+    {kpi:'7.3', q:'The current at every point in a series circuit is...', opts:['the same','largest near the cell','smallest near the cell','zero'], correct:0, exp:'There is only one path, so the same current passes through every component.'},
+    {kpi:'7.6', q:'Three 1.5 V cells are connected in series. Their combined e.m.f. is...', opts:['4.5 V','1.5 V','0.5 V','3.0 V'], correct:0, exp:'In series the e.m.f.s add: 1.5 + 1.5 + 1.5 = 4.5 V.'},
+    {kpi:'7.7', q:'Resistors of 3 Ω and 5 Ω are connected in series. Their combined resistance is...', opts:['8 Ω','2 Ω','15 Ω','1.9 Ω'], correct:0, exp:'In series, R = R₁ + R₂ = 3 + 5 = 8 Ω.'}
+  ],
+  medium:[
+    {kpi:'7.4', q:'In a series circuit, the p.d.s across the components add up to...', opts:['the p.d. of the supply','zero','the largest single p.d.','the current'], correct:0, exp:'The supply p.d. is shared between the components: V = V₁ + V₂ + V₃.'},
+    {kpi:'7.8', q:'In a parallel circuit, the current from the source is...', opts:['larger than the current in each branch','equal to the current in each branch','smaller than the current in each branch','always zero'], correct:0, exp:'The supply current splits at the junction: I = I₁ + I₂, so it exceeds each branch current.'},
+    {kpi:'7.10', q:'The combined resistance of two resistors in parallel is...', opts:['less than either resistor on its own','equal to their sum','equal to the larger one','greater than either one'], correct:0, exp:'Each extra branch gives charge another path, so the total resistance falls.'},
+    {kpi:'7.11', q:'A 6 Ω and a 12 Ω resistor are connected in parallel. Their combined resistance is...', opts:['4 Ω','18 Ω','9 Ω','2 Ω'], correct:0, exp:'1/R = 1/6 + 1/12 = 3/12, so R = 4 Ω.'},
+    {kpi:'7.12', q:'One advantage of wiring lamps in parallel in a lighting circuit is that...', opts:['if one lamp fails the others stay lit at full brightness','the total resistance is larger','less current is drawn from the supply','they share the supply p.d.'], correct:0, exp:'Each lamp has its own path and the full supply p.d., and works independently of the others.'},
+    {kpi:'7.13', q:'For a constant current, the p.d. across a conductor ______ as its resistance increases.', opts:['increases','decreases','stays the same','becomes zero'], correct:0, exp:'V = IR: with I constant, V is proportional to R.'}
+  ],
+  advanced:[
+    {kpi:'7.9', q:'Currents of 2 A and 3 A flow into a junction. The current flowing out of the junction is...', opts:['5 A','1 A','6 A','2.5 A'], correct:0, exp:'Current in = current out at a junction: 2 + 3 = 5 A.'},
+    {kpi:'7.15', q:'A 9 V supply is connected across 3 Ω and 6 Ω resistors in series (a potential divider). The p.d. across the 6 Ω resistor is...', opts:['6 V','3 V','4.5 V','9 V'], correct:0, exp:'V₂ = 9 × 6/(3+6) = 6 V (V₁/V₂ = R₁/R₂ = 1/2).'},
+    {kpi:'7.15', q:'For two resistors used as a potential divider, V₁/V₂ equals...', opts:['R₁/R₂','R₂/R₁','R₁ × R₂','R₁ + R₂'], correct:0, exp:'The supply p.d. is shared in proportion to the resistances: V₁/V₂ = R₁/R₂.'},
+    {kpi:'7.7', q:'Resistors of 4 Ω and 6 Ω are in series across a 20 V supply. The current is...', opts:['2 A','5 A','0.5 A','8 A'], correct:0, exp:'R = 10 Ω, so I = V/R = 20/10 = 2 A.'},
+    {kpi:'7.11', q:'Two 10 Ω resistors are connected in parallel across a 12 V supply. The total current from the supply is...', opts:['2.4 A','1.2 A','0.6 A','4.8 A'], correct:0, exp:'R = 5 Ω, so I = 12/5 = 2.4 A (each branch carries 1.2 A).'},
+    {kpi:'7.14', q:'Moving the slider of a variable potential divider changes...', opts:['the fraction of the supply p.d. available at the output','the e.m.f. of the supply','the current direction','the colour of the resistor'], correct:0, exp:'The slider (wiper) changes the ratio R₁:R₂, so the output p.d. can be set anywhere between 0 and the supply p.d.'}
+  ]
+};
+
+/* ================= Chapter 1 scene registry ================= */
+const CH1_SCENES=[
+  {key:'s1', tab:'1 · Components', kpi:'KPI 7.1', title:'Interpreting Circuit Diagrams',
+    blurb:`<p><b>Circuit components and their symbols</b></p>
+      <p>Every component has a <b>circuit symbol</b> and a job. Use ◀ ▶ to flip through the 3D components; the matching symbol is shown in the panel.</p>
+      <p>Key ones: an <b>LDR</b> falls in resistance as light increases; an <b>NTC thermistor</b> falls in resistance as temperature increases; a <b>relay</b> is a switch worked by an electromagnet.</p>
+      <p>Then press <b>🧩 Match symbols</b> to test yourself: match each symbol with its name.</p>`,
+    build(){ s1.i=0; s1_build(); }, tick:s1_tick, hud:s1_hud, showGraph:true, hideGraphCanvas:true,
+    controlsHTML:`<button class="btn" id="s1-prev">◀</button><select id="s1-sel"></select><button class="btn" id="s1-next">▶</button>
+      <button class="btn amber" id="s1-match">🧩 Match symbols</button>`,
+    wire(){
+      el('graph-title').textContent='Circuit symbol';
+      let sb=el('sym-box'); if(!sb){ sb=document.createElement('div'); sb.id='sym-box'; el('graph-title').after(sb); }
+      el('s1-sel').innerHTML=COMPS.map((c,i)=>'<option value="'+i+'">'+c.name+'</option>').join('');
+      const go=i=>{ s1.i=(i+COMPS.length)%COMPS.length; s1_build(); };
+      el('s1-prev').onclick=()=>go(s1.i-1); el('s1-next').onclick=()=>go(s1.i+1);
+      el('s1-sel').onchange=e=>go(parseInt(e.target.value)); el('s1-match').onclick=showMatch; s1_build();
+    },
+    onLeave(){ const sb=el('sym-box'); if(sb) sb.innerHTML=''; },
+    challenge:s1_challenge},
+
+  {key:'s2', tab:'2 · Diodes & LEDs', kpi:'KPI 7.2', title:'Diodes and Light-Emitting Diodes',
+    blurb:`<p><b>A one-way valve for current</b></p>
+      <p>A <b>diode</b> lets conventional current pass only in the direction of the arrow in its symbol. An <b>LED</b> is a diode that gives out light, so it lights <b>only</b> when current passes in the forward direction.</p>
+      <p>Raise the battery p.d. and the lamp / LED glows brighter as the current grows. Press <b>🔁 Reverse</b> to flip the component the other way round: it now opposes the current, so nothing flows and nothing glows.</p>`,
+    build(){ s2.flip=false; s2.mode='diode'; s2_build(); }, tick:s2_tick, hud:s2_hud,
+    controlsHTML:`<div class="sw">V=<input type="range" id="s2-V" min="1" max="12" step="0.5" value="6"></div>
+      <div class="sw">Circuit=<select id="s2-mode"><option value="diode">Diode + lamp</option><option value="led">LED + resistor</option></select></div>
+      <button class="btn amber" id="s2-rev">🔁 Reverse diode</button>`,
+    wire(){
+      const lab=()=>{ el('s2-rev').textContent=s2.mode==='led'?'🔁 Reverse LED':'🔁 Reverse diode'; };
+      el('s2-mode').value=s2.mode; lab();
+      el('s2-rev').onclick=()=>{ s2.flip=!s2.flip; s2_build(); };
+      el('s2-mode').onchange=e=>{ s2.mode=e.target.value; s2.flip=false; lab(); s2_build(); }; s2_build();
+    },
+    challenge:s2_challenge},
+
+  {key:'s3', tab:'3 · Series', kpi:'KPI 7.3, 7.4, 7.6, 7.7, 7.13', title:'Series Circuits',
+    blurb:`<p><b>One path, shared voltage</b></p>
+      <p>In a <b>series</b> circuit the <b>current is the same</b> everywhere and the supply p.d. is <b>shared</b>: V = V1 + V2 + V3. Total resistance: <b>R = R₁ + R₂ + R₃</b>. Cells in series have a combined e.m.f. equal to the <b>sum</b> of their e.m.f.s.</p>
+      <p>The coloured bars behind the circuit show each p.d.; each bar matches the colour of its resistor's label. For the same current, the bigger resistor gets the bigger p.d. (V = IR). Change the battery p.d. and the resistors.</p>`,
+    build:s3_build, tick:s3_tick, hud:s3_hud,
+    controlsHTML:`<div class="sw">Battery V=<input type="range" id="s3-V" min="1" max="12" step="0.5" value="6"></div>
+      <div class="sw">R₁=<select id="s3-R1"><option>2</option><option selected>4</option><option>6</option><option>10</option></select>Ω</div>
+      <div class="sw">R₂=<select id="s3-R2"><option>2</option><option>4</option><option selected>6</option><option>10</option></select>Ω</div>
+      <div class="sw">R₃=<select id="s3-R3"><option selected>2</option><option>4</option><option>6</option><option>10</option></select>Ω</div>`,
+    wire(){ s3_build(); },
+    chalInit:s3_chal.chalInit, chalCheck:s3_chal.chalCheck, chalExit:s3_chal.chalExit},
+
+  {key:'s4', tab:'4 · Parallel', kpi:'KPI 7.5, 7.8–7.12', title:'Parallel Circuits',
+    blurb:`<p><b>Many paths, same voltage</b></p>
+      <p>In a <b>parallel</b> circuit every branch has the <b>same p.d.</b> as the supply. The supply current splits at a junction: <b>I = I1 + I2</b> (current in = current out), so it is larger than the current in each branch. The coloured bars behind the circuit show the currents.</p>
+      <p>Each branch is an extra path, so the combined resistance <b>falls</b>: 1/R = 1/R₁ + 1/R₂, always less than either resistor alone. Each lamp glows in proportion to its current.</p>
+      <p>Press <b>✂ Remove lamp 2</b>: lamp 1 keeps its full brightness. That is why house lights are wired in parallel.</p>`,
+    build(){ s4.open=false; s4_build(); }, tick:s4_tick, hud:s4_hud,
+    controlsHTML:`<div class="sw">V=<input type="range" id="s4-V" min="2" max="12" step="1" value="6"></div>
+      <div class="sw">R₁=<select id="s4-R1"><option>2</option><option>3</option><option>4</option><option selected>6</option><option>12</option></select>Ω</div>
+      <div class="sw">R₂=<select id="s4-R2"><option>2</option><option>3</option><option>4</option><option>6</option><option selected>12</option></select>Ω</div>
+      <button class="btn amber" id="s4-open">✂ Remove lamp 2</button>`,
+    wire(){ el('s4-open').onclick=()=>{ s4.open=!s4.open; el('s4-open').textContent=s4.open?'🔌 Put lamp 2 back':'✂ Remove lamp 2'; s4_build(); }; },
+    chalInit:s4_chal.chalInit, chalCheck:s4_chal.chalCheck, chalExit:s4_chal.chalExit},
+
+  {key:'s5', tab:'5 · Potential Divider', kpi:'KPI 7.14, 7.15', title:'The Potential Divider',
+    blurb:`<p><b>Sharing out the supply p.d.</b></p>
+      <p>Two resistors in series split the supply p.d. in proportion to their resistances: <b>V1 / V2 = R₁ / R₂</b>. The p.d. across one resistor is therefore only a fraction of the supply: a smaller p.d. than the source gives. Bars and resistor labels share the same colours.</p>
+      <p>In a <b>variable</b> potential divider a sliding contact (wiper) moves along a resistive track, changing R₁ and R₂ so the output p.d. can be set anywhere from 0 V up to the supply p.d. Resistor length in the 3D view follows its resistance.</p>`,
+    build(){ s5.mode='fixed'; s5_build(); }, tick:s5_tick, hud:s5_hud,
+    controlsHTML:`<div class="sw">V=<input type="range" id="s5-V" min="2" max="12" step="1" value="12"></div>
+      <div class="sw" id="s5-fixed">R₁=<select id="s5-R1"><option>2</option><option selected>4</option><option>6</option><option>10</option></select>Ω R₂=<select id="s5-R2"><option>2</option><option>4</option><option>6</option><option selected>8</option><option>10</option></select>Ω</div>
+      <div class="sw" id="s5-slide" style="display:none">Wiper=<input type="range" id="s5-p" min="0.1" max="0.9" step="0.05" value="0.5"></div>
+      <button class="btn amber" id="s5-mode">↔ Variable divider</button>`,
+    wire(){ el('s5-mode').onclick=()=>{ s5.mode=s5.mode==='fixed'?'var':'fixed'; el('s5-fixed').style.display=s5.mode==='fixed'?'':'none'; el('s5-slide').style.display=s5.mode==='var'?'':'none'; el('s5-mode').textContent=s5.mode==='fixed'?'↔ Variable divider':'↔ Fixed resistors'; }; },
+    chalInit:s5_chal.chalInit, chalCheck:s5_chal.chalCheck, chalExit:s5_chal.chalExit},
+
+  {key:'sa1', tab:'6 · Self Assessment', kpi:'Self Assessment', title:'Self Assessment — Part 1', isQuiz:true, hideHud:true,
+    blurb:`<p><b>Self Assessment</b></p>
+      <p>A 15-question quiz on KPI 7.1–7.15: 5 Easy, 5 Medium and 5 Advanced questions, drawn at random each time.</p>`,
+    build(){}, tick(){}, hud(){ return []; }, controlsHTML:'',
+    wire(){ openQuiz(QUIZ1,'t7ch1'); }}
+];
+
+/* ================= S6 — Hazards (KPI 7.16) ================= */
+const h1={mode:'insulation',touch:false,t:0,hand:null,sp:[],drops:[],heat:[],cable:null,bar:null,apps:[]};
+function h1_load(){ return parseInt(el('h1-load')?.value||3); }
+function h1_I(){ return h1.mode==='heat'?h1_load()*5:(h1.mode==='overload'?h1_load()*1200/230:0); }
+function heatCol(mesh,f){ const c=new THREE.Color(0x4a4f5a); c.lerp(new THREE.Color(0xff8a2a),clamp((f-0.6)/0.5,0,1)); c.lerp(new THREE.Color(0xff2a1a),clamp((f-1.0)/0.5,0,1)); mesh.material.color.copy(c); mesh.material.emissive.copy(c); mesh.material.emissiveIntensity=clamp((f-0.7)*1.6,0,1.4); }
+function sparks(arr,on,cx,cy,r){ arr.forEach(s=>{ s.visible=on&&Math.random()>0.35; s.position.set(cx+(Math.random()-0.5)*r,cy+(Math.random()-0.5)*r,0.1); }); }
+function h1_build(){
+  clearStage(); h1.sp=[]; h1.drops=[]; h1.heat=[]; h1.apps=[]; h1.cable=null; h1.bar=null; h1.hand=null; const m=h1.mode;
+  for(let i=0;i<8;i++){ const s=bx(0.1,0.1,0.1,0xffe066,{emissive:0xffe066,emissiveIntensity:2}); s.visible=false; stage.add(s); h1.sp.push(s); }
+  const cab=(x,len,r,c)=>{ const k=cyl(r,len,c); k.rotation.z=Math.PI/2; k.position.x=x; stage.add(k); return k; };
+  if(m==='insulation'){
+    cab(-2.35,3.3,0.24,0x30343c); cab(2.35,3.3,0.24,0x30343c);
+    const core=cyl(0.1,1.5,0xc87d43,{metalness:0.6}); core.rotation.z=Math.PI/2; stage.add(core);
+    [0.35,-0.35].forEach(a=>{ const s=cyl(0.03,0.8,0xc87d43); s.rotation.z=Math.PI/2+a; s.position.set(0,0.15*Math.sign(a),0); stage.add(s); });
+    stage.add(txt('damaged insulation: bare live copper',0,-0.9,0,'#ff5e72',0.32));
+    const hd=new THREE.Group(); hd.add(new THREE.Mesh(new THREE.SphereGeometry(0.32,14,10),mat(0xf2c29b))); hd.add(at(cyl(0.12,1.4,0xf2c29b),0,0.8,0)); hd.position.set(0,2.0,0); stage.add(hd); h1.hand=hd;
+  } else if(m==='heat'){
+    h1.cable=cab(0,7,0.26,0x4a4f5a); stage.add(txt('cable rated 13 A',0,-0.9,0,'#ffc857',0.32));
+    for(let i=0;i<10;i++){ const p=new THREE.Mesh(new THREE.SphereGeometry(0.1,8,6),emat(0xff8a2a,1)); p.visible=false; stage.add(p); h1.heat.push({m:p,t:Math.random(),x:-3+Math.random()*6}); }
+  } else if(m==='damp'){
+    stage.add(at(bx(3.8,3.2,0.2,0x1a2238),0,0,-0.3)); stage.add(at(bx(1.3,1.3,0.12,0xdde3ee),0,0,-0.1)); stage.add(at(bx(0.9,0.9,0.5,0x2a3140),0,0,0.3)); stage.add(at(cyl(0.12,3,0x30343c),2.0,-0.6,0.3,Math.PI/2));
+    stage.add(txt('wall socket + plug',0,-1.5,0,'#9fb4d4',0.3));
+    for(let i=0;i<10;i++){ const d=new THREE.Mesh(new THREE.SphereGeometry(0.07,8,6),emat(0x5bc8ff,0.8)); d.visible=false; stage.add(d); h1.drops.push({m:d,x:(Math.random()-0.5)*2.4,y:Math.random()*3}); }
+  } else {
+    stage.add(at(bx(1.0,1.2,0.2,0xdde3ee),-3.5,0,-0.1)); h1.cable=cab(-1.8,3.2,0.14,0x4a4f5a);
+    stage.add(at(bx(3.0,0.6,0.9,0xdde3ee),0.2,0,0));
+    [0,1,2,3].forEach(i=>{ const a=bx(0.55,0.8,0.55,[0xff5e72,0x5bc8ff,0xffc857,0x4dffa0][i]); a.position.set(-0.9+i*0.7,0.75,0); stage.add(a); h1.apps.push(a); });
+    h1.bar=bx(0.4,1,0.4,0x4a4f5a,{emissive:0x4a4f5a,emissiveIntensity:0}); stage.add(h1.bar);
+    stage.add(at(bx(0.9,0.05,0.5,0xff5e72,{emissive:0xff5e72,emissiveIntensity:1}),3.3,-1.4+13*0.18,0)); stage.add(txt('13 A limit',3.3,-1.4+13*0.18+0.3,0,'#ff5e72',0.28));
+    stage.add(txt('extension lead',0.2,-0.7,0,'#9fb4d4',0.3));
+  }
+}
+function h1_tick(dt){
+  h1.t+=dt; const m=h1.mode, I=h1_I(), f=clamp(I/13,0,1.6);
+  if(m==='insulation'){ h1.hand.position.y+=((h1.touch?0.45:2.0)-h1.hand.position.y)*0.15; sparks(h1.sp,h1.touch&&h1.hand.position.y<0.9,0,0.1,0.8); }
+  if(m==='heat'){ heatCol(h1.cable,f); h1.heat.forEach(p=>{ p.t+=dt*(0.3+f); const k=p.t%1; p.m.visible=f>0.6; p.m.position.set(p.x,0.4+k*1.6,0); p.m.scale.setScalar(1-k); }); }
+  if(m==='damp'){ h1.drops.forEach(d=>{ d.y-=dt*3; if(d.y<-0.6) d.y=2.6; d.m.visible=h1.touch; d.m.position.set(d.x,d.y,0.2); }); sparks(h1.sp,h1.touch&&Math.sin(h1.t*12)>-0.4,0,0,1.2); }
+  if(m==='overload'){ const n=h1_load(); h1.apps.forEach((a,i)=>a.visible=i<n); heatCol(h1.cable,f); heatCol(h1.bar,f); setBar(h1.bar,3.3,-1.4,I,0.18); sparks(h1.sp,f>1.3,0.2,0.3,2.4); }
+}
+function h1_hud(){
+  const m=h1.mode, I=h1_I();
+  if(m==='insulation') return [{l:'Hazard',v:'Damaged insulation',c:'#ff5e72'},{l:'Danger',v:h1.touch?'⚡ electric shock!':'bare live wire',c:h1.touch?'#ff5e72':'#ffc857'},{l:'Action',v:'replace the cable',c:'#4dffa0'}];
+  if(m==='heat') return [{l:'Hazard',v:'Overheating cables',c:'#ff5e72'},{l:'Current',v:fmt(I,1)+' A',c:'#5bc8ff'},{l:'Cable rating',v:'13 A',c:'#ffc857'},{l:'Status',v:I>13?'🔥 overheating: fire risk':'safe',c:I>13?'#ff5e72':'#4dffa0'}];
+  if(m==='damp') return [{l:'Hazard',v:'Damp conditions',c:'#ff5e72'},{l:'Condition',v:h1.touch?'WET':'dry',c:h1.touch?'#5bc8ff':'#4dffa0'},{l:'Danger',v:h1.touch?'water conducts → shock / short':'none',c:h1.touch?'#ff5e72':'#4dffa0'}];
+  return [{l:'Hazard',v:'Overloaded socket',c:'#ff5e72'},{l:'Appliances (1.2 kW each)',v:String(h1_load()),c:'#5bc8ff'},{l:'Total current',v:fmt(I,1)+' A',c:'#b57aff'},{l:'Socket limit',v:'13 A',c:'#ffc857'},{l:'Status',v:I>13?'🔥 overloaded: fire risk':'ok',c:I>13?'#ff5e72':'#4dffa0'}];
+}
+const h1_challenge=mcq([
+  {q:'Which of these is a hazard in a mains circuit?',opts:['Damaged insulation','A fuse of the correct rating','A switch in the live wire','An earthed metal case'],correct:0},
+  {q:'Why is using electrical appliances in damp conditions dangerous?',opts:['Water conducts, so current can pass through the user','Water increases the supply voltage','Water makes the fuse stronger','Water insulates the wires'],correct:0},
+  {q:'Plugging too many appliances into one extension lead can cause...',opts:['excess current and overheating','a lower current','a stronger fuse','a smaller p.d.'],correct:0},
+  {q:'An overheating cable is dangerous because the heat can...',opts:['melt the insulation and start a fire','improve the conduction','increase the e.m.f.','switch the fuse off'],correct:0}
+],'The four hazards are: damaged insulation, overheating cables, damp conditions and excess current from overloading.');
+
+/* ================= S7 — The mains circuit (KPI 7.17) ================= */
+const m1={sw:'live',closed:true,t:0,lamp:null,app:null,parts:[]};
+function m1_build(){
+  clearStage(); m1.parts=[];
+  const ys={live:0.9,neutral:0,earth:-0.9}, cols={live:0x8b4a1a,neutral:0x2a6cff,earth:0x9acd32}, lab={live:'#d08a4a',neutral:'#6aa3ff',earth:'#b6e35a'}, X0=-2.4, X1=1.4, SX=-0.5;
+  stage.add(at(bx(1.3,2.6,0.6,0x2a3140),-3.0,0,0)); stage.add(txt('PLUG',-3.0,1.6,0,'#9fb4d4',0.3));
+  Object.keys(ys).forEach(k=>{
+    const y=ys[k], open=(k===m1.sw&&!m1.closed);
+    if(k==='earth' || !open) stage.add(wireSegment(X0,y,X1,y,cols[k])); else { stage.add(wireSegment(X0,y,SX-0.5,y,cols[k])); stage.add(wireSegment(SX+0.5,y,X1,y,cols[k])); }
+    stage.add(txt(k.toUpperCase(),-1.55,y+0.3,0,lab[k],0.28));
+  });
+  const sy=ys[m1.sw]; stage.add(at(bx(1.1,0.2,0.5,0x2a3140),SX,sy-0.1,0));
+  const lev=new THREE.Group(); lev.position.set(SX-0.5,sy+0.05,0); const lm=bx(1.0,0.08,0.18,0xffc857); lm.position.x=0.5; lev.add(lm); lev.rotation.z=m1.closed?0:0.7; stage.add(lev);
+  stage.add(txt('switch',SX,sy-0.5,0,'#ffc857',0.26));
+  const app=bx(2.2,2.6,1.0,0xb7c0cc,{metalness:0.6,roughness:0.4}); app.position.set(2.5,0,0); stage.add(app); m1.app=app;
+  const lamp=bulbMesh(2.5,1.95); stage.add(lamp); m1.lamp=lamp;
+  const st=m1.closed?['ON: circuit complete','#4dffa0']:(m1.sw==='live'?['SAFE: isolated from live','#4dffa0']:['STILL LIVE ⚠','#ff5e72']);
+  stage.add(txt(st[0],2.5,3.1,0,st[1],0.38));
+  ['live','neutral'].forEach(k=>{ for(let i=0;i<5;i++){ const p=new THREE.Mesh(new THREE.SphereGeometry(0.08,8,6),emat(0xffc857,0.9)); stage.add(p); m1.parts.push({m:p,base:-2.0+i*0.75,y:ys[k],ph:i}); } });
+}
+function m1_tick(dt){
+  m1.t+=dt; const live=(m1.sw==='neutral'&&!m1.closed), g=m1.lamp.userData;
+  g.glass.material.emissiveIntensity=m1.closed?1.2:0.08; g.filament.material.emissiveIntensity=m1.closed?2:0.1;
+  m1.app.material.emissive.setHex(live?0xff2a3a:0x000000); m1.app.material.emissiveIntensity=live?0.3+0.25*Math.sin(m1.t*8):0;
+  m1.parts.forEach(p=>{ p.m.visible=m1.closed; p.m.position.set(p.base+0.2*Math.sin(m1.t*9+p.ph),p.y,0); });
+}
+function m1_hud(){
+  const live=(m1.sw==='neutral'&&!m1.closed);
+  return [{l:'Switch fitted in',v:m1.sw==='live'?'LIVE wire':'NEUTRAL wire',c:m1.sw==='live'?'#4dffa0':'#ff5e72'},
+    {l:'Switch',v:m1.closed?'closed':'open',c:'#ffc857'},{l:'Lamp',v:m1.closed?'ON':'OFF',c:m1.closed?'#4dffa0':'#aab4c8'},
+    {l:'Appliance',v:live?'LIVE: dangerous!':(m1.closed?'working':'isolated: safe'),c:live?'#ff5e72':'#4dffa0'}];
+}
+const m1_challenge=mcq([
+  {q:'Which wire carries the alternating p.d. from the supply to the appliance and is the most dangerous?',opts:['Live','Neutral','Earth','All are equally dangerous'],correct:0},
+  {q:'Why must the switch be connected in the live wire?',opts:['So the appliance is not live when switched off','So the current is larger','So the neutral wire is protected','So the earth wire is not needed'],correct:0},
+  {q:'What is the job of the neutral wire?',opts:['It completes the circuit with the live wire','It carries the high voltage','It protects the case','It melts when the current is too big'],correct:0},
+  {q:'A switch is wrongly fitted in the neutral wire and switched off. The appliance is...',opts:['still connected to the live supply','completely safe','earthed','producing a larger current'],correct:0}
+],'A switch in the live wire disconnects the appliance from the high voltage when it is off.');
+
+/* ================= S8 — Fuses & trip switches (KPI 7.18) ================= */
+const f1={mode:'fuse',blown:false,heat:0,t:0,parts:null,fuse:null,lever:null,lamp:null,sp:[]};
+function f1_P(){ return parseFloat(el('f1-app')?.value||1000); }
+function f1_rate(){ return parseFloat(el('f1-rate')?.value||5); }
+function f1_build(){
+  clearStage(); f1.blown=false; f1.heat=0; f1.t=0; f1.sp=[];
+  const lv=0.7, nv=-0.7, FX=-0.8, gap=f1.mode==='fuse'?1.05:0.75;
+  stage.add(at(bx(1.0,2.2,0.6,0x2a3140),-3.2,0,0)); stage.add(txt('PLUG',-3.2,1.4,0,'#9fb4d4',0.28));
+  stage.add(wireSegment(-2.7,lv,FX-gap,lv,0x8b4a1a)); stage.add(wireSegment(FX+gap,lv,2.0,lv,0x8b4a1a));
+  stage.add(wireSegment(-2.7,nv,2.0,nv,0x2a6cff)); stage.add(wireSegment(2.0,lv,2.0,nv,0x5a6a90)); stage.add(wireSegment(-2.7,lv,-2.7,nv,0x5a6a90));
+  if(f1.mode==='fuse'){ const fu=C3D.fuse(); fu.position.set(FX,lv,0); stage.add(fu); f1.fuse=fu; stage.add(txt('fuse '+f1_rate()+' A',FX,lv+0.65,0,'#ffc857',0.3)); }
+  else { stage.add(at(bx(1.3,1.0,0.6,0x3a4560),FX,lv,0)); const lev=new THREE.Group(); lev.position.set(FX,lv+0.5,0); lev.add(at(bx(0.12,0.6,0.12,0xffc857),0,0.3,0)); stage.add(lev); f1.lever=lev; stage.add(txt('trip switch '+f1_rate()+' A',FX,lv+1.45,0,'#ffc857',0.3)); }
+  stage.add(at(bx(1.6,2.4,0.8,0xb7c0cc,{metalness:0.5}),2.8,0,0)); const lamp=bulbMesh(2.8,1.75); stage.add(lamp); f1.lamp=lamp;
+  stage.add(txt(f1_P()+' W appliance',2.8,2.85,0,'#9fb4d4',0.3));
+  for(let i=0;i<8;i++){ const s=bx(0.1,0.1,0.1,0xffe066,{emissive:0xffe066,emissiveIntensity:2}); s.visible=false; stage.add(s); f1.sp.push(s); }
+  f1.parts=pathParts(mkPath([[-2.7,lv],[2.0,lv],[2.0,nv],[-2.7,nv],[-2.7,lv]]),14,0xffc857);
+}
+function f1_tick(dt){
+  f1.t+=dt; const I=f1_P()/230, R=f1_rate();
+  if(!f1.blown){ if(I>R){ if(f1.mode==='trip'){ f1.blown=true; f1.t=0; } else { f1.heat+=dt; if(f1.heat>1.3){ f1.blown=true; f1.t=0; } } } else f1.heat=0; }
+  if(f1.mode==='fuse'){ const w=f1.fuse.userData.wire, h=clamp(f1.heat/1.3,0,1); w.visible=!f1.blown; w.material.emissive.setRGB(h,h*0.2,0); w.material.emissiveIntensity=2*h; f1.fuse.userData.tube.material.color.setHex(f1.blown?0x555555:0xcfe9ff); sparks(f1.sp,f1.blown&&f1.t<0.5,-0.8,0.7,1.2); }
+  else { f1.lever.rotation.z=f1.blown?1.0:0; sparks(f1.sp,false,0,0,0); }
+  const g=f1.lamp.userData; g.glass.material.emissiveIntensity=f1.blown?0.08:1.2; g.filament.material.emissiveIntensity=f1.blown?0.1:2;
+  pathMove(f1.parts,dt,f1.blown?0:clamp(I*0.06,0.05,0.6)); f1.parts.forEach(p=>p.m.visible=!f1.blown);
+}
+function f1_hud(){
+  const P=f1_P(), I=P/230, R=f1_rate(), best=[3,5,13].find(r=>r>I);
+  return [{l:'Power P',v:P+' W',c:'#ffc857'},{l:'Mains p.d.',v:'230 V',c:'#ddeeff'},{l:'Current I = P/V',v:fmt(I,2)+' A',c:'#b57aff'},
+    {l:(f1.mode==='fuse'?'Fuse':'Trip setting'),v:R+' A',c:'#5bc8ff'},
+    {l:'State',v:f1.blown?(f1.mode==='fuse'?'🔥 FUSE BLOWN: circuit off':'⛔ TRIPPED: circuit off'):(I>R?'overload building…':'normal'),c:f1.blown?'#ff5e72':'#4dffa0'},
+    {l:'Best rating (just above I)',v:best?best+' A':'> 13 A needed',c:'#4dffa0'}];
+}
+const f1_challenge={
+  newQuestion(){ const P=pick([60,150,690,1000,1200,1840,2300,2800]); this.I=P/230; this.a=[3,5,13].findIndex(r=>r>this.I); this.P=P; return {prompt:'A <b>'+P+' W</b> appliance runs on the <b>230 V</b> mains. Which fuse rating is the most suitable (just above the normal current)?',options:['3 A','5 A','13 A']}; },
+  check(i){ const ok=i===this.a; return {correct:ok,correctIdx:this.a,message:(ok?'✅ Correct! ':'❌ Not quite. ')+'I = P/V = '+this.P+'/230 = '+fmt(this.I,2)+' A, so the best fuse is '+[3,5,13][this.a]+' A.'}; }
+};
+
+/* ================= S9 — Earthing & double insulation (KPI 7.19, 7.20) ================= */
+const e1={mode:'metal',fault:false,touch:false,t:0,case:null,arm:null,body:null,fuse:null,lamp:null,sp:[],parts:null};
+function e1_state(){ const live=e1.fault&&e1.mode==='metal', blown=e1.fault&&e1.mode!=='metal'; return {live,blown,shock:live&&e1.touch}; }
+function e1_build(){
+  clearStage(); e1.sp=[]; const s=e1_state(), lv=0.7, nv=-0.7;
+  stage.add(at(bx(1.0,2.2,0.6,0x2a3140),-3.6,0,0)); stage.add(txt('PLUG',-3.6,1.4,0,'#9fb4d4',0.28));
+  stage.add(wireSegment(-3.1,lv,-2.6,lv,0x8b4a1a)); stage.add(wireSegment(-1.4,lv,0.2,lv,0x8b4a1a)); stage.add(wireSegment(-3.1,nv,0.2,nv,0x2a6cff));
+  const fu=C3D.fuse(); fu.scale.setScalar(0.8); fu.position.set(-2.0,lv,0); stage.add(fu); e1.fuse=fu; stage.add(txt(s.blown?'FUSE BLOWN':'fuse',-2.0,lv+0.6,0,s.blown?'#ff5e72':'#ffc857',0.28));
+  if(e1.mode==='earthed'){ stage.add(wireSegment(-3.1,-1.1,0.2,-1.1,0x9acd32)); stage.add(wireSegment(0.2,-1.1,0.2,-0.9,0x9acd32)); stage.add(txt('EARTH wire',-1.5,-1.4,0,'#b6e35a',0.28)); }
+  const caseCol=e1.mode==='di'?0x3a7bd5:0xb7c0cc; const cs=bx(2.6,2.4,1.2,caseCol,{metalness:e1.mode==='di'?0.05:0.6,roughness:0.45}); cs.position.set(1.6,0,0); stage.add(cs); e1.case=cs;
+  const lamp=bulbMesh(1.6,1.8); stage.add(lamp); e1.lamp=lamp;
+  stage.add(txt(e1.mode==='di'?'plastic case (double insulated)':'metal case',1.6,-1.6,0,'#9fb4d4',0.3));
+  const msg=!e1.fault?['working normally','#4dffa0']:(e1.mode==='metal'?['CASE IS LIVE ⚠','#ff5e72']:(e1.mode==='earthed'?['current to earth → fuse blows','#ffc857']:['fuse protects circuit & cable','#ffc857']));
+  stage.add(txt(msg[0],1.6,3.0,0,msg[1],0.36));
+  const pcol=s.shock?0xff5e72:0x6aa6ff;
+  stage.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.35,14,10),mat(pcol,{emissive:pcol,emissiveIntensity:s.shock?0.6:0.1})),4.6,1.5,0));
+  e1.body=at(cyl(0.3,1.6,pcol,{emissive:pcol,emissiveIntensity:s.shock?0.6:0.1}),4.6,0.4,0); stage.add(e1.body);
+  const arm=new THREE.Group(); arm.position.set(4.4,1.0,0); arm.add(at(cyl(0.1,1.5,0xf2c29b),-0.75,0,0,Math.PI/2)); arm.rotation.z=e1.touch?0:1.3; stage.add(arm);
+  stage.add(txt(s.shock?'⚡ ELECTRIC SHOCK':'person',4.6,2.2,0,s.shock?'#ff5e72':'#9fb4d4',0.32));
+  for(let i=0;i<8;i++){ const sp=bx(0.1,0.1,0.1,0xffe066,{emissive:0xffe066,emissiveIntensity:2}); sp.visible=false; stage.add(sp); e1.sp.push(sp); }
+  e1.parts=pathParts(mkPath([[-3.1,lv],[0.2,lv],[0.2,nv],[-3.1,nv],[-3.1,lv]]),12,0xffc857);
+}
+function e1_tick(dt){
+  e1.t+=dt; const s=e1_state(), g=e1.lamp.userData;
+  e1.fuse.userData.wire.visible=!s.blown; e1.fuse.userData.tube.material.color.setHex(s.blown?0x555555:0xcfe9ff);
+  g.glass.material.emissiveIntensity=s.blown?0.08:1.2; g.filament.material.emissiveIntensity=s.blown?0.1:2;
+  e1.case.material.emissive.setHex(s.live?0xff2a3a:0x000000); e1.case.material.emissiveIntensity=s.live?0.3+0.25*Math.sin(e1.t*8):0;
+  pathMove(e1.parts,dt,s.blown?0:0.15); e1.parts.forEach(p=>p.m.visible=!s.blown);
+  sparks(e1.sp,e1.fault&&Math.sin(e1.t*10)>0,0.4,0.4,0.9);
+}
+function e1_hud(){
+  const s=e1_state();
+  return [{l:'Outer casing',v:e1.mode==='di'?'insulator (double insulated)':'metal',c:'#5bc8ff'},
+    {l:'Earth wire',v:e1.mode==='earthed'?'connected to case':(e1.mode==='di'?'not needed':'none'),c:e1.mode==='earthed'?'#4dffa0':'#ffc857'},
+    {l:'Fault',v:e1.fault?(e1.mode==='di'?'short circuit inside':'live wire touches case'):'none',c:e1.fault?'#ff5e72':'#4dffa0'},
+    {l:'Casing',v:s.live?'LIVE ⚠':'not live',c:s.live?'#ff5e72':'#4dffa0'},
+    {l:'Fuse',v:s.blown?'blown: supply cut':'intact',c:s.blown?'#ffc857':'#4dffa0'},
+    {l:'Person',v:s.shock?'⚡ shocked':'safe',c:s.shock?'#ff5e72':'#4dffa0'}];
+}
+const e1_challenge=mcq([
+  {q:'Why must the outer metal casing of an appliance be earthed?',opts:['So a fault current flows to earth and the fuse blows, keeping the case safe','To make the appliance work faster','To increase the current','To make the case live'],correct:0},
+  {q:'A live wire touches the earthed metal case. What happens?',opts:['A large current flows to earth and melts the fuse','Nothing happens','The neutral wire melts','The case becomes live and stays live'],correct:0},
+  {q:'A double-insulated appliance has...',opts:['an insulating outer casing and no earth wire','a metal case and an earth wire','two fuses','two live wires'],correct:0},
+  {q:'For a double-insulated appliance, a fuse (with no earth wire) protects...',opts:['the circuit and the cabling','only the person','only the case','nothing'],correct:0}
+],'The outer casing must be non-conducting (double-insulated) or earthed.');
+
+/* ================= Chapter 2 quiz bank (KPI 7.16–7.20) ================= */
+const QUIZ2={
+  easy:[
+    {kpi:'7.17', q:'Which wire in a mains circuit is the most dangerous?', opts:['The live wire','The neutral wire','The earth wire','They are equally dangerous'], correct:0, exp:'The live wire carries the alternating p.d. from the supply, so touching it can electrocute you.'},
+    {kpi:'7.17', q:'In a correctly wired three-pin plug the live wire is coloured...', opts:['brown','blue','green and yellow','black and white'], correct:0, exp:'Live = brown, neutral = blue, earth = green and yellow.'},
+    {kpi:'7.16', q:'Which of these is an electrical hazard?', opts:['Damaged insulation','A correctly rated fuse','An earthed metal case','A switch in the live wire'], correct:0, exp:'Damaged insulation can expose live conductors. The other three are safety features.'},
+    {kpi:'7.18', q:'A fuse contains a thin wire that...', opts:['melts if the current is too large','gets thicker when hot','conducts only in one direction','stores charge'], correct:0, exp:'The thin wire heats up and melts, breaking the circuit when the current exceeds the rating.'},
+    {kpi:'7.17', q:'The earth wire is there purely for...', opts:['safety','carrying the normal current','switching the appliance','increasing the p.d.'], correct:0, exp:'Under normal use the earth wire carries no current; it only acts in a fault.'},
+    {kpi:'7.16', q:'Electrical appliances are dangerous in damp conditions because...', opts:['water conducts electricity','water lowers the supply p.d.','water insulates the plug','water makes the fuse stronger'], correct:0, exp:'Water provides a conducting path so current can flow through a person or cause a short circuit.'}
+  ],
+  medium:[
+    {kpi:'7.17', q:'A switch must be connected in the live wire so that...', opts:['the appliance is not live when it is switched off','the current is larger','the neutral wire does not carry current','the earth wire is not needed'], correct:0, exp:'With the switch in the live wire, switching off disconnects the appliance from the high p.d.'},
+    {kpi:'7.18', q:'A 1.2 kW heater runs from the 230 V mains. Which fuse is most suitable: 3 A, 5 A or 13 A?', opts:['13 A','3 A','5 A','Any fuse works'], correct:0, exp:'I = P/V = 1200/230 ≈ 5.2 A. A 5 A fuse would blow, so choose the next rating above: 13 A.'},
+    {kpi:'7.18', q:'A trip switch is...', opts:['an automatic electromagnetic switch that opens if the current exceeds a set value','a fuse that must be replaced after use','a switch in the neutral wire','a type of earth wire'], correct:0, exp:'A trip switch (circuit breaker) uses an electromagnet to break the circuit when the current is too large, and can be reset.'},
+    {kpi:'7.19', q:'The outer casing of a metal-cased appliance must be...', opts:['earthed','connected to the live wire','connected to the neutral wire','left unconnected'], correct:0, exp:'Earthing the case means a fault current flows safely to earth and blows the fuse.'},
+    {kpi:'7.16', q:'Overloading a multi-socket adaptor is dangerous because it...', opts:['causes excess current and overheating','reduces the current','lowers the supply p.d.','makes the cable insulating'], correct:0, exp:'Too many appliances draw a total current larger than the cable and socket are designed for.'},
+    {kpi:'7.20', q:'A double-insulated appliance has...', opts:['no earth wire because its casing is an insulator','an earth wire and a metal case','no fuse','two live wires'], correct:0, exp:'The live parts are insulated from the outer casing, so the casing can never become live.'}
+  ],
+  advanced:[
+    {kpi:'7.18', q:'The fuse rating chosen for an appliance should be...', opts:['slightly greater than the normal operating current','much smaller than the normal current','exactly zero','equal to the supply p.d.'], correct:0, exp:'It must carry the normal current without melting but blow soon after the current becomes too large.'},
+    {kpi:'7.19', q:'The live wire touches the earthed metal case of an appliance. What happens next?', opts:['A large current flows to earth and the fuse melts','The case stays live and the appliance keeps working','The neutral wire melts','The earth wire disconnects'], correct:0, exp:'The earth wire gives a low-resistance path, so the current surges, the fuse blows and the case is made safe.'},
+    {kpi:'7.17', q:'A switch is wrongly connected in the neutral wire. With the switch OFF, the appliance is...', opts:['still connected to the live supply and can be dangerous','completely isolated and safe','earthed','drawing a large current'], correct:0, exp:'The live wire is still connected up to the appliance, so touching an exposed fault could still electrocute someone.'},
+    {kpi:'7.18', q:'A 690 W appliance runs on 230 V. Which standard fuse is the best choice (3 A, 5 A or 13 A)?', opts:['5 A','3 A','13 A','1 A'], correct:0, exp:'I = 690/230 = 3 A. A 3 A fuse is too close to the normal current, so 5 A is the rating just above.'},
+    {kpi:'7.20', q:'For a double-insulated appliance, a fuse (with no earth wire) protects...', opts:['the circuit and the cabling','the person only','the outer casing only','nothing at all'], correct:0, exp:'The casing cannot become live, so the fuse\'s job is to cut off an excess current in the circuit and cable.'},
+    {kpi:'7.16', q:'Why is an overheating cable a hazard?', opts:['The heat can melt the insulation and start a fire','It lowers the resistance to zero','It makes the earth wire live','It reduces the supply p.d.'], correct:0, exp:'Too much current heats the cable; melted insulation can expose live wires or ignite nearby material.'}
+  ]
+};
+
+/* ================= Chapter 2 scene registry ================= */
+const CH2_SCENES=[
+  {key:'h1', tab:'1 · Hazards', kpi:'KPI 7.16', title:'Dangers of Electricity',
+    blurb:`<p><b>Four mains hazards</b></p>
+      <p>Choose a hazard from the list: <b>(a) damaged insulation</b> exposes live conductors; <b>(b) overheating cables</b> carry more than their rated current; <b>(c) damp conditions</b>: water conducts, so current can pass through a person; <b>(d) excess current</b> from overloading plugs, extension leads and sockets.</p>
+      <p>Use the buttons and slider to trigger each hazard.</p>`,
+    build(){ h1.touch=false; h1_build(); }, tick:h1_tick, hud:h1_hud,
+    controlsHTML:`<div class="sw">Hazard=<select id="h1-mode"><option value="insulation">Damaged insulation</option><option value="heat">Overheating cable</option><option value="damp">Damp conditions</option><option value="overload">Overloaded socket</option></select></div>
+      <div class="sw">Load=<input type="range" id="h1-load" min="1" max="4" step="1" value="3"></div>
+      <button class="btn amber" id="h1-trig">⚡ Trigger hazard</button>`,
+    wire(){ el('h1-mode').value=h1.mode; el('h1-mode').onchange=e=>{ h1.mode=e.target.value; h1.touch=false; h1_build(); }; el('h1-trig').onclick=()=>{ h1.touch=!h1.touch; }; h1_build(); },
+    challenge:h1_challenge},
+
+  {key:'m1', tab:'2 · Mains Circuit', kpi:'KPI 7.17', title:'The Mains Circuit',
+    blurb:`<p><b>Live, neutral and earth</b></p>
+      <p>The <b>live</b> wire carries the alternating p.d. from the supply and is the most dangerous. The <b>neutral</b> wire completes the circuit and is at a much lower voltage. The <b>earth</b> wire is purely for safety.</p>
+      <p>The switch must be in the <b>live</b> wire. Move it to the neutral wire and open it: the lamp goes off, but the appliance is still connected to the live supply!</p>`,
+    build(){ m1.sw='live'; m1.closed=true; m1_build(); }, tick:m1_tick, hud:m1_hud,
+    controlsHTML:`<div class="sw">Switch in=<select id="m1-pos"><option value="live">Live wire</option><option value="neutral">Neutral wire</option></select></div>
+      <button class="btn green" id="m1-tog">⏻ Open / close switch</button>`,
+    wire(){ el('m1-pos').value=m1.sw; el('m1-pos').onchange=e=>{ m1.sw=e.target.value; m1_build(); }; el('m1-tog').onclick=()=>{ m1.closed=!m1.closed; m1_build(); }; },
+    challenge:m1_challenge},
+
+  {key:'f1', tab:'3 · Fuses & Trips', kpi:'KPI 7.18', title:'Fuses and Trip Switches',
+    blurb:`<p><b>Cutting off a dangerous current</b></p>
+      <p>A <b>fuse</b> contains a thin wire that heats and melts if the current is too large. A <b>trip switch</b> (circuit breaker) uses an electromagnet to open the circuit automatically when the current exceeds a set value, and can then be reset.</p>
+      <p>Choose a fuse rating <b>slightly above</b> the normal current I = P/V. Pick an appliance and a rating and see what happens.</p>`,
+    build(){ f1.mode='fuse'; f1_build(); }, tick:f1_tick, hud:f1_hud,
+    controlsHTML:`<div class="sw">Appliance=<select id="f1-app"><option value="60">Lamp 60 W</option><option value="1000" selected>Hairdryer 1000 W</option><option value="1200">Toaster 1200 W</option><option value="2300">Kettle 2300 W</option><option value="2800">Cooker ring 2800 W</option></select></div>
+      <div class="sw">Rating=<select id="f1-rate"><option value="3">3 A</option><option value="5" selected>5 A</option><option value="13">13 A</option></select></div>
+      <button class="btn amber" id="f1-mode">↔ Trip switch</button><button class="btn green" id="f1-reset">🔧 Replace / reset</button>`,
+    wire(){ el('f1-app').onchange=f1_build; el('f1-rate').onchange=f1_build; el('f1-reset').onclick=f1_build; el('f1-mode').onclick=()=>{ f1.mode=f1.mode==='fuse'?'trip':'fuse'; el('f1-mode').textContent=f1.mode==='fuse'?'↔ Trip switch':'↔ Fuse'; f1_build(); }; f1_build(); },
+    challenge:f1_challenge},
+
+  {key:'e1', tab:'4 · Earth & Insulation', kpi:'KPI 7.19, 7.20', title:'Earthing and Double Insulation',
+    blurb:`<p><b>Why the casing must be safe</b></p>
+      <p>The outer casing of an appliance must be <b>non-conducting (double-insulated)</b> or <b>earthed</b>. If a live wire touches an unearthed metal case, the case becomes live. If it is earthed, a large current flows to earth, the fuse melts and the case is made safe.</p>
+      <p>A double-insulated appliance has no earth wire: its insulating casing cannot become live, and its fuse protects the circuit and cabling.</p>
+      <p>Pick a type, cause the fault, then let the person touch the case.</p>`,
+    build(){ e1.mode='metal'; e1.fault=false; e1.touch=false; e1_build(); }, tick:e1_tick, hud:e1_hud,
+    controlsHTML:`<div class="sw">Appliance=<select id="e1-mode"><option value="metal">Metal case, NO earth</option><option value="earthed">Metal case, earthed</option><option value="di">Double insulated</option></select></div>
+      <button class="btn amber" id="e1-fault">⚡ Cause a fault</button><button class="btn" id="e1-touch">✋ Touch the case</button><button class="btn green" id="e1-reset">🔧 Reset</button>`,
+    wire(){
+      const lab=()=>{ el('e1-fault').textContent=e1.mode==='di'?'⚡ Short circuit inside':'⚡ Live wire touches case'; };
+      el('e1-mode').value=e1.mode; lab();
+      el('e1-mode').onchange=e=>{ e1.mode=e.target.value; e1.fault=false; lab(); e1_build(); };
+      el('e1-fault').onclick=()=>{ e1.fault=true; e1_build(); }; el('e1-touch').onclick=()=>{ e1.touch=!e1.touch; e1_build(); };
+      el('e1-reset').onclick=()=>{ e1.fault=false; e1.touch=false; e1_build(); };
+    },
+    challenge:e1_challenge},
+
+  {key:'sa2', tab:'5 · Self Assessment', kpi:'Self Assessment', title:'Self Assessment — Part 2', isQuiz:true, hideHud:true,
+    blurb:`<p><b>Self Assessment</b></p>
+      <p>A 15-question quiz on KPI 7.16–7.20: 5 Easy, 5 Medium and 5 Advanced questions, drawn at random each time.</p>`,
+    build(){}, tick(){}, hud(){ return []; }, controlsHTML:'',
+    wire(){ openQuiz(QUIZ2,'t7ch2'); }}
+];
+
+/* ===== UI WIRING ===== */
+let scenes=CH1_SCENES;
+let currentIdx=0, challengeMode=false, labReady=false;
+/* Each challenge (scene) keeps its own score, so switching tabs never mixes or wipes totals */
+const chalScores={};
+let chalAnswered=false;
+function curScore(){ const k=scenes[currentIdx].key; return chalScores[k]||(chalScores[k]={correct:0,total:0}); }
+function refreshScoreLabel(){ const sc=curScore(); el('chal-score').textContent='Score: '+sc.correct+'/'+sc.total; }
+
+function enterChapter(which){
+  labReady=false;
+  scenes = which===1?CH1_SCENES:CH2_SCENES;
+  el('title-sub').textContent = which===1?'Components · Series & Parallel · Potential Dividers':'Mains Circuit · Fuses · Earthing & Safety';
+  el('home').classList.add('out');
+  el('back-to-chapters').classList.add('show');
+  setTimeout(()=>{
+    el('home').style.display='none';
+    el('lab-ui').classList.add('show');
+    currentIdx=0;
+    loadScene(0);
+    labReady=true;   // matching activity before the first section
+  },320);
+}
+function backToChapters(){
+  labReady=false;
+  const s=scenes[currentIdx];
+  if(s && s.onLeave) s.onLeave();
+  challengeMode=false;
+  el('challenge-wrap').classList.remove('show','s5-pos','collapsed');
+  el('btn-challenge-toggle').classList.remove('on');
+  el('lab-ui').classList.remove('show');
+  el('back-to-chapters').classList.remove('show');
+  clearStage();
+  el('home').style.display='';
+  requestAnimationFrame(()=>el('home').classList.remove('out'));
+}
+el('back-to-chapters').onclick=backToChapters;
+
+function buildTabs(){
+  const wrap=el('tabs'); wrap.innerHTML='';
+  scenes.forEach((s,i)=>{
+    const b=document.createElement('button');
+    b.className='tab-btn'+(i===currentIdx?' active':'');
+    b.textContent=s.tab;
+    b.onclick=()=>loadScene(i);
+    wrap.appendChild(b);
+  });
+}
+function renderHUD(){
+  const rows=scenes[currentIdx].hud();
+  el('hud-rows').innerHTML=rows.map(r=>'<div class="dr"><span class="dl">'+r.l+'</span><span class="dv" style="color:'+(r.c||'#ddeeff')+'">'+r.v+'</span></div>').join('');
+}
+function loadScene(i){
+  if(scenes[currentIdx] && scenes[currentIdx].onLeave) scenes[currentIdx].onLeave();
+  currentIdx=i;
+  clearStage();
+  const s=scenes[i];
+  el('quiz-section').classList.remove('show');
+  el('hud').style.display = s.hideHud ? 'none' : '';
+  s.build();
+  el('scene-controls').innerHTML=s.controlsHTML;
+  showGraphPanel(!!s.showGraph, !!s.graphTable, !!s.hideGraphCanvas);
+  if(s.wire) s.wire();
+  el('caption-kpi').textContent=s.kpi;
+  el('caption-title').textContent=s.title;
+  el('caption-text').innerHTML=s.blurb;
+  el('caption').style.display='';
+  el('caption').classList.remove('collapsed');
+  el('btn-caption-fold').textContent='▼';
+  buildTabs();
+  renderHUD();
+  challengeMode=false;
+  chalAnswered=false;
+  refreshScoreLabel();
+  el('btn-challenge-toggle').classList.remove('on');
+  updateChallengeAvailability();
+}
+function updateChallengeAvailability(){
+  const s=scenes[currentIdx];
+  const has = !!s.chalInit || !!s.challenge;
+  el('btn-challenge-toggle').style.display= has? '':'none';
+  el('challenge-wrap').classList.remove('show','s5-pos','collapsed');
+  el('btn-chal-fold').textContent='▼';
+  el('chal-result').className=''; el('chal-result').style.display='none';
+}
+
+function newChallenge(){
+  chalAnswered=false;
+  refreshScoreLabel();
+  el('chal-result').className=''; el('chal-result').style.display='none';
+  el('challenge-wrap').classList.remove('collapsed');
+  el('btn-chal-fold').textContent='▼';
+
+  const s=scenes[currentIdx];
+  if(s.chalInit){ s.chalInit(); return; }
+
+  const c=s.challenge;
+  if(!c){ el('chal-prompt').textContent='No challenge available for this topic.'; el('chal-body').innerHTML=''; el('btn-chal-check').style.display='none'; return; }
+  const q=c.newQuestion();
+  el('chal-prompt').innerHTML=q.prompt;
+  if(q.options){
+    el('btn-chal-check').style.display='none';
+    /* Show the options in random order; order[displayIdx] = original index, so the checker still sees the original numbering */
+    const order=shuffleArr(q.options.map((_,i)=>i));
+    el('chal-body').innerHTML='<div id="chal-options" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">' +
+      order.map((orig,idx)=>'<button class="btn green" data-idx="'+idx+'">'+q.options[orig]+'</button>').join('') + '</div>';
+    Array.from(el('chal-options').children).forEach(btn=>{
+      btn.onclick=()=>{
+        if(chalAnswered) return;
+        const idx=parseInt(btn.dataset.idx);
+        const res=c.check(order[idx]);
+        const correctPos = res.correctIdx!==undefined ? order.indexOf(res.correctIdx) : -1;
+        Array.from(el('chal-options').children).forEach((b,i)=>{
+          if(i===correctPos) b.classList.add('on');
+          else if(i===idx && !res.correct) b.style.borderColor='var(--red)';
+          b.disabled=true;
+        });
+        showChalResult(res);
+      };
+    });
+  } else {
+    el('btn-chal-check').style.display='';
+    el('chal-body').innerHTML='';
+  }
+}
+function showChalResult(res){
+  const box=el('chal-result');
+  /* A warning such as "enter a number" is not an attempt, and each question counts once */
+  const isWarning = typeof res.message==='string' && res.message.indexOf('⚠')===0;
+  if(!isWarning){
+    if(chalAnswered) return;
+    chalAnswered=true;
+    const sc=curScore(); sc.total++; if(res.correct) sc.correct++;
+    refreshScoreLabel();
+  }
+  box.textContent=res.message;
+  box.style.display='';
+  box.className=res.correct? 'pass':'fail';
+}
+
+el('btn-chal-check').onclick=()=>{
+  const s=scenes[currentIdx];
+  if(s.chalCheck){ showChalResult(s.chalCheck()); return; }
+  const c=s.challenge; if(!c) return; showChalResult(c.check());
+};
+el('btn-chal-new').onclick=newChallenge;
+el('btn-chal-exit').onclick=()=>{
+  challengeMode=false;
+  el('btn-challenge-toggle').classList.remove('on');
+  el('challenge-wrap').classList.remove('show','s5-pos');
+  const s=scenes[currentIdx];
+  if(s.chalExit) s.chalExit();
+};
+el('btn-challenge-toggle').onclick=()=>{
+  challengeMode=!challengeMode;
+  el('btn-challenge-toggle').classList.toggle('on', challengeMode);
+  el('challenge-wrap').classList.toggle('show', challengeMode);
+  if(challengeMode) newChallenge();
+  else {
+    const s=scenes[currentIdx];
+    if(s.chalExit) s.chalExit();
+  }
+};
+el('btn-reset-scene').onclick=()=>loadScene(currentIdx);
+
+/* MAIN LOOP */
+let lastRender=0;
+function animate(ts){
+  requestAnimationFrame(animate);
+  if(ts-lastRender<33) return; lastRender=ts;
+  if(labReady){ scenes[currentIdx].tick(0.033); renderHUD(); }
+  renderer.render(scene3, cam3);
+}
+animate();
+
+/* QUIZ ENGINE — 3 levels (Easy / Medium / Advanced), 5 random questions per level each visit */
+const QUIZ_LEVELS=[
+  {key:'easy',label:'Easy',n:5,color:'#4dffa0'},
+  {key:'medium',label:'Medium',n:5,color:'#ffc857'},
+  {key:'advanced',label:'Advanced',n:5,color:'#ff5e72'}
+];
+let quizData=[], quizSource=null, quizName='', quizIdx=0, quizScore=0, quizAnswered=false, quizLevelScore={};
+function shuffleArr(arr){ const a=arr.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+/* Prefer questions the student did not see on the previous visit, so each visit feels fresh */
+function quizPick(pool,n,storeKey){
+  let seen=[];
+  try{ seen=JSON.parse(localStorage.getItem(storeKey)||'[]'); }catch(e){}
+  const idx=pool.map((_,i)=>i);
+  const fresh=shuffleArr(idx.filter(i=>seen.indexOf(i)<0));
+  const old=shuffleArr(idx.filter(i=>seen.indexOf(i)>=0));
+  const chosen=fresh.concat(old).slice(0,n);
+  try{ localStorage.setItem(storeKey,JSON.stringify(chosen)); }catch(e){}
+  return shuffleArr(chosen).map(i=>pool[i]);
+}
+function openQuiz(bank,name){
+  quizSource=bank; quizName=name||quizName;
+  quizData=[]; quizLevelScore={};
+  QUIZ_LEVELS.forEach(lv=>{
+    quizLevelScore[lv.key]=0;
+    quizPick(bank[lv.key],lv.n,'phy51_quiz_seen_'+quizName+'_'+lv.key).forEach((item,k)=>{
+      const order=shuffleArr(item.opts.map((_,i)=>i));
+      quizData.push({level:lv, pos:k+1, of:lv.n, kpi:item.kpi, q:item.q, exp:item.exp, opts:order.map(i=>item.opts[i]), correct:order.indexOf(item.correct)});
+    });
+  });
+  quizIdx=0; quizScore=0;
+  el('quiz-section').classList.add('show'); el('quiz-live').style.display=''; el('quiz-final').style.display='none';
+  showQuizQuestion();
+}
+function showQuizQuestion(){
+  quizAnswered=false;
+  const item=quizData[quizIdx];
+  el('quiz-progress').textContent='Question '+(quizIdx+1)+'/'+quizData.length;
+  const lv=el('quiz-level');
+  lv.textContent=item.level.label+' · '+item.pos+'/'+item.of;
+  lv.style.color=item.level.color; lv.style.borderColor=item.level.color;
+  el('quiz-kpi').textContent='KPI '+item.kpi;
+  el('quiz-question').textContent=item.q;
+  el('quiz-explain').style.display='none';
+  el('quiz-next').style.display='none';
+  el('quiz-options').innerHTML=item.opts.map((o,i)=>'<button class="quiz-opt" data-idx="'+i+'">'+o+'</button>').join('');
+  Array.from(el('quiz-options').children).forEach(btn=>{
+    btn.onclick=()=>{
+      if(quizAnswered) return; quizAnswered=true;
+      const idx=parseInt(btn.dataset.idx);
+      if(idx===item.correct){ quizScore++; quizLevelScore[item.level.key]++; }
+      Array.from(el('quiz-options').children).forEach((b,i)=>{
+        if(i===item.correct) b.classList.add('correct');
+        else if(i===idx) b.classList.add('wrong');
+      });
+      el('quiz-explain').textContent=item.exp;
+      el('quiz-explain').style.display='block';
+      el('quiz-next').style.display='inline-block';
+      el('quiz-next').textContent=(quizIdx<quizData.length-1)? 'Next →' : 'See results →';
+    };
+  });
+}
+el('quiz-next').onclick=()=>{ quizIdx++; if(quizIdx>=quizData.length) showQuizFinal(); else showQuizQuestion(); };
+function showQuizFinal(){
+  el('quiz-live').style.display='none'; el('quiz-final').style.display='block';
+  el('quiz-final-score').textContent=quizScore+'/'+quizData.length;
+  const pct=quizScore/quizData.length;
+  el('quiz-final-msg').textContent=pct>=0.8?'Outstanding grasp! 🎉':(pct>=0.5?'Good job! Review the modules and try again.':'Keep practicing these concepts!');
+  el('quiz-breakdown').innerHTML=QUIZ_LEVELS.map(lv=>'<div class="qb-row"><span class="qb-name" style="color:'+lv.color+'">'+lv.label+'</span><span class="qb-bar"><i style="width:'+(quizLevelScore[lv.key]/lv.n*100)+'%;background:'+lv.color+'"></i></span><span class="qb-val">'+quizLevelScore[lv.key]+'/'+lv.n+'</span></div>').join('');
+}
+el('quiz-restart').onclick=()=>openQuiz(quizSource,quizName);
+</script>
+
+<button id="qr-btn" title="Scan QR to open on another device" aria-label="Show QR code">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>
+    <rect x="5" y="5" width="3" height="3" fill="currentColor" stroke="none"/><rect x="16" y="5" width="3" height="3" fill="currentColor" stroke="none"/><rect x="5" y="16" width="3" height="3" fill="currentColor" stroke="none"/>
+    <path d="M14 14h2v2h-2z M18 14h3 M14 18h2 M18 18h3v3 M21 15v1"/><path d="M16 16h2"/>
+  </svg>
+</button>
+<div id="qr-modal">
+  <div id="qr-modal-box">
+    <button id="qr-modal-close">&#x2715;</button>
+    <h3>Open on device</h3>
+    <img id="qr-img" alt="QR code"/>
+    <p id="qr-url"></p>
+  </div>
+</div>
+<script>
+(function(){
+  const url = 'https://darawa-io.github.io/ARLABS/circuits_basics_1.html';
+  const img = document.getElementById('qr-img');
+  img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=168x168&color=78b4ff&bgcolor=06080f&data=' + encodeURIComponent(url);
+  img.onerror = function(){ this.src = 'https://chart.googleapis.com/chart?chs=168x168&cht=qr&chl=' + encodeURIComponent(url); };
+  document.getElementById('qr-url').textContent = url;
+})();
+document.getElementById('qr-btn').addEventListener('click',()=>document.getElementById('qr-modal').classList.add('show'));
+document.getElementById('qr-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('show');});
+document.getElementById('qr-modal-close').addEventListener('click',()=>document.getElementById('qr-modal').classList.remove('show'));
+/* ===== MATCHING ACTIVITY — Part 1, first section (KPI 7.1): circuit symbol ↔ component name ===== */
+const MATCH_N=10;
+const matchOv=document.createElement('div');
+matchOv.id='match-overlay';
+matchOv.innerHTML=`<div class="mo-inner">
+  <div class="mo-k">KPI 7.1 · ACTIVITY</div>
+  <h1>Match the symbols</h1>
+  <p class="mo-lead">Each box shows a circuit symbol. Drag the correct component name onto its symbol (or tap a name, then tap the symbol).</p>
+  <div id="mo-concepts"></div>
+  <div class="mo-label">COMPONENT NAMES · DRAG EACH ONE TO ITS SYMBOL</div>
+  <div id="mo-defs"></div>
+  <div class="mo-row"><button class="btn green" id="mo-check">✓ Check answers</button><button class="btn" id="mo-reset">🔄 New set</button><span id="mo-sum"></span></div>
+  <div class="mo-row"><button class="btn green" id="mo-go">← Back to the components</button><button class="btn" id="mo-close">✕ Close</button></div>
+</div>`;
+document.body.appendChild(matchOv);
+const moConcepts=matchOv.querySelector('#mo-concepts'), moPool=matchOv.querySelector('#mo-defs'), moSum=matchOv.querySelector('#mo-sum');
+let moSelected=null, moItems=[];
+function moClearSel(){ if(moSelected){ moSelected.classList.remove('sel'); } moSelected=null; }
+function moToPool(d){ moPool.appendChild(d); d.classList.remove('placed','ok','bad'); }
+function moPlace(c,d){
+  const old=c.querySelector('.mo-def');
+  if(old && old!==d) moToPool(old);
+  c.appendChild(d); d.classList.add('placed'); d.classList.remove('ok','bad','sel');
+  c.classList.remove('ok','bad'); moSum.textContent=''; moClearSel();
+}
+function moFind(id){ return Array.from(matchOv.querySelectorAll('.mo-def')).find(x=>x.dataset.a===id); }
+function moBuild(){
+  /* a random set of symbols each time, shown in random order; the names are shuffled separately */
+  moItems=shuffleArr(COMPS).slice(0,MATCH_N);
+  const names=shuffleArr(moItems);
+  moConcepts.innerHTML=''; moPool.innerHTML='';
+  moItems.forEach(it=>{
+    const c=document.createElement('div');
+    c.className='mo-concept'; c.dataset.c=it.id; c.style.setProperty('--mc',it.color);
+    c.innerHTML='<div class="mo-sym">'+symSVG(it.id)+'</div>';
+    c.addEventListener('dragover',e=>{e.preventDefault();c.classList.add('over');});
+    c.addEventListener('dragleave',()=>c.classList.remove('over'));
+    c.addEventListener('drop',e=>{ e.preventDefault(); c.classList.remove('over'); const d=moFind(e.dataTransfer.getData('text/plain')); if(d) moPlace(c,d); });
+    c.addEventListener('click',()=>{ if(moSelected) moPlace(c,moSelected); });
+    moConcepts.appendChild(c);
+  });
+  names.forEach(it=>{
+    const d=document.createElement('div');
+    d.className='mo-def'; d.draggable=true; d.dataset.a=it.id; d.textContent=it.name;
+    d.addEventListener('dragstart',e=>{ e.dataTransfer.setData('text/plain',d.dataset.a); });
+    d.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(moSelected===d){ moClearSel(); return; }
+      moClearSel(); moSelected=d; d.classList.add('sel');
+    });
+    moPool.appendChild(d);
+  });
+  moSum.textContent=''; moSum.style.color=''; moSelected=null;
+}
+moPool.addEventListener('dragover',e=>e.preventDefault());
+moPool.addEventListener('drop',e=>{ e.preventDefault(); const d=moFind(e.dataTransfer.getData('text/plain')); if(d) moToPool(d); });
+matchOv.querySelector('#mo-reset').onclick=moBuild;
+matchOv.querySelector('#mo-check').onclick=()=>{
+  if(moPool.querySelector('.mo-def')){ moSum.textContent='Place all '+moItems.length+' names first.'; moSum.style.color='#ffc857'; return; }
+  let correct=0;
+  moConcepts.querySelectorAll('.mo-concept').forEach(c=>{
+    const d=c.querySelector('.mo-def'), ok=d && d.dataset.a===c.dataset.c;
+    if(ok) correct++;
+    c.classList.toggle('ok',!!ok); c.classList.toggle('bad',!ok);
+  });
+  moSum.textContent=correct===moItems.length?'✅ '+correct+' / '+moItems.length+' — perfect!':correct+' / '+moItems.length+' correct — move the red ones and try again.';
+  moSum.style.color=correct===moItems.length?'#4dffa0':'#ff5e72';
+};
+function showMatch(){ moBuild(); matchOv.scrollTop=0; matchOv.classList.add('show'); }
+function closeMatch(){ matchOv.classList.remove('show'); }
+matchOv.querySelector('#mo-close').onclick=closeMatch;
+matchOv.querySelector('#mo-go').onclick=closeMatch;
+matchOv.addEventListener('click',e=>{ if(e.target===matchOv) closeMatch(); });
+addEventListener('keydown',e=>{ if(e.key==='Escape' && matchOv.classList.contains('show')) closeMatch(); });
+</script>
+<button id="calc-btn" title="Calculator" aria-label="Open calculator" aria-expanded="false">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="5" y="2.5" width="14" height="19" rx="2.5"/><rect x="8" y="5.5" width="8" height="3.5" rx=".8"/>
+    <path d="M8.5 13h.01M12 13h.01M15.5 13h.01M8.5 16.5h.01M12 16.5h.01M15.5 16.5h.01"/>
+  </svg>
+</button>
+<div id="calc-panel" role="dialog" aria-label="Calculator">
+  <div id="calc-head"><h2>🧮 CALCULATOR</h2><button id="calc-close" aria-label="Close calculator">✕</button></div>
+  <iframe id="calc-frame" title="Calculator" data-src="https://darawa-io.github.io/ARLABS/calculator.html" allow="clipboard-write"></iframe>
+</div>
+<script>
+(function(){
+  var btn=document.getElementById('calc-btn'),panel=document.getElementById('calc-panel'),
+      frame=document.getElementById('calc-frame'),head=document.getElementById('calc-head');
+  function setOpen(o){
+    panel.classList.toggle('show',o);btn.classList.toggle('on',o);btn.setAttribute('aria-expanded',o);
+    if(o&&!frame.src)frame.src=frame.dataset.src; /* load once, keeps state when closed */
+  }
+  btn.addEventListener('click',function(){setOpen(!panel.classList.contains('show'));});
+  document.getElementById('calc-close').addEventListener('click',function(){setOpen(false);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&panel.classList.contains('show'))setOpen(false);});
+  /* drag by header */
+  var sx,sy,ox,oy,dragging=false;
+  head.addEventListener('pointerdown',function(e){
+    if(e.target.id==='calc-close')return;
+    var r=panel.getBoundingClientRect();
+    panel.style.left=r.left+'px';panel.style.top=r.top+'px';panel.style.right='auto';panel.style.bottom='auto';
+    sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;dragging=true;panel.classList.add('drag');head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener('pointermove',function(e){
+    if(!dragging)return;
+    var x=ox+e.clientX-sx,y=oy+e.clientY-sy;
+    x=Math.max(0,Math.min(innerWidth-panel.offsetWidth,x));y=Math.max(0,Math.min(innerHeight-60,y));
+    panel.style.left=x+'px';panel.style.top=y+'px';
+  });
+  function end(){dragging=false;panel.classList.remove('drag');}
+  head.addEventListener('pointerup',end);head.addEventListener('pointercancel',end);
+})();
+</script>
+</body>
+</html>
