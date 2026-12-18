@@ -205,24 +205,35 @@ canvas.addEventListener('wheel',e=>{orb.radius+=e.deltaY*.01;applyOrbit();e.prev
 /* ---------- helpers + shared objects ---------- */
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),rnd=n=>Math.floor(Math.random()*n);
 const metal=new THREE.MeshStandardMaterial({color:0x8fa2c0,metalness:.6,roughness:.35}),wood=new THREE.MeshStandardMaterial({color:0xc8a26b,roughness:.7});
+const woodTex=(()=>{const cv=document.createElement('canvas');cv.width=512;cv.height=256;const x=cv.getContext('2d');x.fillStyle='#6b4428';x.fillRect(0,0,512,256);
+ for(let i=0;i<110;i++){const y=Math.random()*256;x.strokeStyle=Math.random()<.5?'rgba(40,22,10,.38)':'rgba(170,118,70,.32)';x.lineWidth=.6+Math.random()*2.2;x.beginPath();x.moveTo(0,y);for(let s=0;s<=512;s+=32)x.lineTo(s,y+Math.sin(s*.02+i)*3);x.stroke()}
+ return new THREE.CanvasTexture(cv)})();
+const boardMat=new THREE.MeshStandardMaterial({color:0x4a3a2a,roughness:1});
+const lamMat=new THREE.MeshStandardMaterial({color:0xe8c26a,roughness:.8,side:THREE.DoubleSide});
 const bx=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||scene).add(o);return o};
 const lin=(c,dash)=>new THREE.Line(new THREE.BufferGeometry().setFromPoints([V3(),V3(0,1,0)]),dash?new THREE.LineDashedMaterial({color:c,dashSize:.12,gapSize:.08}):new THREE.LineBasicMaterial({color:c}));
 const setLine=(l,a,b)=>{l.geometry.setFromPoints([a,b]);if(l.material.isLineDashedMaterial)l.computeLineDistances()};
+function thickArrow(col,r){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:col}),sh=new THREE.Mesh(new THREE.CylinderGeometry(r,r,1,12),m),hd=new THREE.Mesh(new THREE.ConeGeometry(r*3.2,.34,18),m);g.add(sh,hd);
+ g.setDirection=d=>g.quaternion.setFromUnitVectors(V3(0,1,0),d);g.setLength=len=>{const s=Math.max(len-.34,.05);sh.scale.y=s;sh.position.y=s/2;hd.position.y=s+.17};return g}
 const arr=c=>new THREE.ArrowHelper(V3(0,-1,0),V3(),1,c,.25,.15);
 const gM=new THREE.Group(),gB=new THREE.Group(),gC=new THREE.Group(),gS=new THREE.Group();scene.add(gM,gB,gC,gS);
-const S={mod:'mom',mF:20,mD:25,mT:0,w1:4,d1:20,w2:0,d2:10,w3:2,d3:30,w4:0,d4:10,ba:0,bv:0,rec:[],sh:'irr',pin:0,lines:{},th:0,tv:0,tt:0,so:'stem',fill:0,al:0,top:false,ph:0,tvv:0,paused:false};
-const SHOW={F:true,R:true,G:false},VC={F:'#ffc857',R:'#b57aff',G:'#ff5e72'};
+const S={mod:'mom',mF:20,mD:25,mT:90,w1:4,d1:20,w2:0,d2:10,w3:2,d3:30,w4:0,d4:10,ba:0,bv:0,rec:[],sh:'irr',pin:0,lines:{},th:0,tv:0,tt:0,so:'stem',fill:0,al:0,top:false,ph:0,tvv:0,paused:false,more:false,run:false,mphi:0,mM:0,mdp:0,mfoot:V3(0,0,0)};
+const SHOW={F:true,R:true,G:false},VC={F:'#4f9bff',R:'#b57aff',G:'#ff5e72'};
 let CH=null,chScore=0,chN=0,lastHud='';
 /* ===== 1. moment: spanner on a nut ===== */
-bx(8,5.4,.2,new THREE.MeshStandardMaterial({color:0x1e2a40,metalness:.3,roughness:.6}),1.2,0,-.5,gM);
-const nutG=new THREE.Group();gM.add(nutG);const nut=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.5,6),metal);nut.rotation.x=Math.PI/2;nutG.add(nut);bx(.5,.09,.06,new THREE.MeshBasicMaterial({color:0xff5e72}),.3,0,.27,nutG);
-const spn=new THREE.Group(),spm=new THREE.MeshStandardMaterial({color:0xb7c4dc,metalness:.7,roughness:.3});gM.add(spn);
+bx(9,8.4,.2,boardMat,0,0,-.5,gM);
+{const rp=[],tk=[];for(let i=0;i<=72;i++){const a=i/72*6.2832;rp.push(V3(3.7*Math.cos(a),3.7*Math.sin(a),-.38))}for(let i=0;i<24;i++){const a=i/24*6.2832,r2=i%2?3.7:3.55;tk.push(V3(3.7*Math.cos(a),3.7*Math.sin(a),-.38),V3(r2*Math.cos(a)*(i%2?1:1),r2*Math.sin(a),-.38))}
+ gM.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(rp),new THREE.LineBasicMaterial({color:0xd9c19a})),new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tk),new THREE.LineBasicMaterial({color:0xd9c19a})))}
+const gRot=new THREE.Group();gM.add(gRot);
+const nutG=new THREE.Group();gRot.add(nutG);const nut=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,.5,6),new THREE.MeshStandardMaterial({color:0x9aa0a8,metalness:.5,roughness:.45}));nut.rotation.x=Math.PI/2;nutG.add(nut);bx(.5,.09,.06,new THREE.MeshBasicMaterial({color:0xff5e72}),.3,0,.27,nutG);
+const spn=new THREE.Group(),spm=new THREE.MeshStandardMaterial({color:0x9aa0a8,metalness:.5,roughness:.45});gRot.add(spn);
 {const hd=new THREE.Mesh(new THREE.CylinderGeometry(.85,.85,.16,28),spm);hd.rotation.x=Math.PI/2;hd.position.z=.4;spn.add(hd);bx(3.4,.4,.16,spm,1.7,0,.4,spn);
  const tp=[];for(let c=0;c<=30;c+=5)tp.push(V3(c*.1,.2,.49),V3(c*.1,.05,.49));spn.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tp),new THREE.LineBasicMaterial({color:0x1a2540})))}
-const aF=arr(0xffc857),perp=lin(0x4dffa0,true),act=lin(0xffc857,true);gM.add(aF,perp,act);
-function updM(dt){const F=S.mF,d=S.mD,th=S.mT*Math.PI/180,u=V3(-Math.sin(th),-Math.cos(th),0),P=V3(d*.1,0,0),foot=P.clone().sub(u.clone().multiplyScalar(P.dot(u))),len=.4+F*.05;
- S.mM=F*d*Math.cos(th)/100;S.mdp=d*Math.cos(th);S.mfoot=foot;aF.visible=F>0&&d>0&&SHOW.F;aF.position.set(P.x-u.x*len,P.y-u.y*len,.6);aF.setDirection(u);aF.setLength(len,.25,.15);
- setLine(perp,V3(0,0,.6),V3(foot.x,foot.y,.6));setLine(act,V3(P.x-u.x*3.5,P.y-u.y*3.5,.6),V3(P.x+u.x*2.5,P.y+u.y*2.5,.6));if(!S.paused)nutG.rotation.z-=S.mM*.45*dt}
+const aF=thickArrow(0x1668d9,.035),perp=lin(0x2a1a08,true),act=lin(0x1668d9,true);gRot.add(aF,perp,act);
+function updM(dt){const F=S.mF,d=S.mD,th=(S.mT-90)*Math.PI/180,u=V3(-Math.sin(th),-Math.cos(th),0),P=V3(d*.1,0,0),foot=P.clone().sub(u.clone().multiplyScalar(P.dot(u))),len=.4+F*.05;
+ S.mM=F*d*Math.cos(th)/100;S.mdp=d*Math.abs(Math.cos(th));S.mfoot=foot;if(S.run&&!S.paused)S.mphi-=S.mM*.45*dt;
+ gRot.rotation.z=S.mphi;aF.visible=F>0&&d>0&&SHOW.F;aF.position.set(P.x-u.x*len,P.y-u.y*len,.6);aF.setDirection(u);aF.setLength(len,.25,.15);
+ setLine(perp,V3(0,0,.6),V3(foot.x,foot.y,.6));setLine(act,V3(P.x-u.x*3.5,P.y-u.y*3.5,.6),V3(P.x+u.x*2.5,P.y+u.y*2.5,.6));gRot.updateMatrixWorld(true)}
 /* ===== 2. beam on a pivot ===== */
 const gBeam=new THREE.Group();gB.add(gBeam);bx(10.2,.16,.6,wood,0,0,0,gBeam);
 {const tp=[];for(let c=-50;c<=50;c+=5){const l=c%10?.1:.2;tp.push(V3(c*.1,.082,-.3),V3(c*.1,.082,-.3+l))}gBeam.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tp),new THREE.LineBasicMaterial({color:0x2a1a08})))}
@@ -246,14 +257,14 @@ function cgOf(sh){let A=0,cx=0,cy=0;const p=sh.poly;for(let i=0;i<p.length;i++){
  if(sh.hole){const h=sh.hole,ha=Math.PI*h.r*h.r,t=A-ha;cx=(cx*A-h.c[0]*ha)/t;cy=(cy*A-h.c[1]*ha)/t}return[cx,cy]}
 const inPoly=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
 const inMat=(sh,g)=>inPoly(sh.poly,g[0],g[1])&&!(sh.hole&&Math.hypot(g[0]-sh.hole.c[0],g[1]-sh.hole.c[1])<sh.hole.r);
-bx(11,8,.15,new THREE.MeshStandardMaterial({color:0x4a3a2a,roughness:1}),0,.9,-.5,gC);
+bx(11,8,.15,boardMat,0,.9,-.5,gC);
 const gLam=new THREE.Group();gLam.position.set(0,3.4,0);gC.add(gLam);
 const pinM=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.5,12),metal);pinM.rotation.x=Math.PI/2;pinM.position.set(0,3.4,.12);gC.add(pinM);
 const plumb=lin(0xffffff,false);gC.add(plumb);setLine(plumb,V3(0,3.4,.3),V3(0,-2.9,.3));const bob=new THREE.Mesh(new THREE.SphereGeometry(.14,16,12),metal);bob.position.set(0,-3,.3);gC.add(bob);
 let lamM=null,gLines=null,pinMs=[];const cgM=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),new THREE.MeshBasicMaterial({color:0xff5e72})),estM=new THREE.Mesh(new THREE.OctahedronGeometry(.13),new THREE.MeshBasicMaterial({color:0x4dffa0}));
 function buildLam(){if(lamM){gLam.remove(lamM);lamM.geometry.dispose()}const sh=SH[S.sh],s=new THREE.Shape();sh.poly.forEach((p,i)=>i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1]));
  if(sh.hole){const h=new THREE.Path();h.absarc(sh.hole.c[0],sh.hole.c[1],sh.hole.r,0,6.2832,true);s.holes.push(h)}
- lamM=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.1,bevelEnabled:false}),new THREE.MeshStandardMaterial({color:0xe8c26a,roughness:.8,side:THREE.DoubleSide}));lamM.geometry.translate(0,0,-.05);gLam.add(lamM);
+ lamM=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.1,bevelEnabled:false}),lamMat);lamM.geometry.translate(0,0,-.05);gLam.add(lamM);
  gLines=new THREE.Group();lamM.add(gLines);pinMs=sh.pins.map(p=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.1,16),new THREE.MeshBasicMaterial({color:0x222222}));m.position.set(p[0],p[1],.07);lamM.add(m);return m});
  lamM.add(cgM,estM);cgM.position.set(...cgOf(sh),.12);S.G=cgOf(sh);S.lines={};S.est=null;S.th=0;S.tv=0;pinPick(0)}
 function pinPick(i){S.pin=i;const P=SH[S.sh].pins[i],G=S.G,tt=-Math.PI/2-Math.atan2(G[1]-P[1],G[0]-P[0]);let df=tt-S.th;df-=6.2832*Math.round(df/6.2832);S.tt=S.th+df;pinMs.forEach((m,j)=>m.material.color.set(j===i?0xff9f1c:0x222222))}
@@ -262,9 +273,7 @@ function buildLines(){while(gLines.children.length)gLines.remove(gLines.children
 function updC(dt){const P=SH[S.sh].pins[S.pin];if(!S.paused)for(let i=0;i<5;i++){const h=dt/5;S.tv+=(-28*(S.th-S.tt)-1.4*S.tv)*h;S.th+=S.tv*h}
  gLam.rotation.z=S.th;lamM.position.set(-P[0],-P[1],0);S.settled=Math.abs(S.th-S.tt)<.012&&Math.abs(S.tv)<.05;cgM.visible=SHOW.G;estM.visible=!!S.est;if(S.est)estM.position.set(S.est[0],S.est[1],.12)}
 /* ===== 4. stability on a slope ===== */
-const gPl=new THREE.Group();gPl.position.set(-3.5,-2,0);gS.add(gPl);const woodTex=(()=>{const cv=document.createElement('canvas');cv.width=512;cv.height=256;const x=cv.getContext('2d');x.fillStyle='#6b4428';x.fillRect(0,0,512,256);
- for(let i=0;i<110;i++){const y=Math.random()*256;x.strokeStyle=Math.random()<.5?'rgba(40,22,10,.38)':'rgba(170,118,70,.32)';x.lineWidth=.6+Math.random()*2.2;x.beginPath();x.moveTo(0,y);for(let s=0;s<=512;s+=32)x.lineTo(s,y+Math.sin(s*.02+i)*3);x.stroke()}
- return new THREE.CanvasTexture(cv)})();
+const gPl=new THREE.Group();gPl.position.set(-3.5,-2,0);gS.add(gPl);
 bx(6,.25,2.4,new THREE.MeshStandardMaterial({map:woodTex,roughness:.85}),3,-.125,0,gPl);bx(.5,.7,2.6,metal,-3.75,-2.35,0,gS);
 const tipG=new THREE.Group(),ob=new THREE.Group();gPl.add(tipG);tipG.add(ob);
 const cgS=new THREE.Mesh(new THREE.SphereGeometry(.1,14,10),new THREE.MeshBasicMaterial({color:0xff5e72})),eL=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:0xffc857})),eR=eL.clone(),wline=lin(0xff5e72,true),land=eL.clone();ob.add(cgS,eL,eR);gS.add(wline,land);
@@ -287,11 +296,11 @@ const sl=(k,lab,min,max,st,u)=>'<span class="sw">'+lab+' <input type="range" dat
 const seg=(a,v,t,on)=>'<button class="btn'+(on?' on':'')+'" data-a="'+a+'" data-v="'+v+'">'+t+'</button>';
 const chk=(k,t)=>'<label class="vchk"><input type="checkbox" data-vec="'+k+'" style="accent-color:'+VC[k]+'"'+(SHOW[k]?' checked':'')+'>'+t+'</label>';
 const note=t=>'<div class="note-box" style="margin-top:8px">'+t+'</div>',SEP='<span class="sep"></span>';
-const bsl=()=>sl('w1','◀ A',0,10,1,'N')+sl('d1','at',0,50,5,'cm')+sl('w2','◀ B',0,10,1,'N')+sl('d2','at',0,50,5,'cm')+SEP+sl('w3','A ▶',0,10,1,'N')+sl('d3','at',0,50,5,'cm')+sl('w4','B ▶',0,10,1,'N')+sl('d4','at',0,50,5,'cm');
+const bsl=()=>sl('w1','◀ A',0,10,1,'N')+sl('d1','at',0,50,5,'cm')+(S.more?sl('w2','◀ B',0,10,1,'N')+sl('d2','at',0,50,5,'cm'):'')+SEP+sl('w3','A ▶',0,10,1,'N')+sl('d3','at',0,50,5,'cm')+(S.more?sl('w4','B ▶',0,10,1,'N')+sl('d4','at',0,50,5,'cm'):'')+SEP+'<label class="vchk"><input type="checkbox" data-more="1" style="accent-color:#ffc857"'+(S.more?' checked':'')+'>more weights</label>';
 const M={
-mom:{info:'<h3>Moment of a force</h3><p>The <b>moment</b> is the <b>turning effect</b> of a force about a <b>pivot</b>. Doors, spanners, see-saws and cranes all depend on it.</p><p><b>moment = force × perpendicular distance from the pivot</b><br>(N m)</p><p>Raise the <b>force</b> or the <b>distance</b>: the moment grows and the nut turns faster. Tilt the force and the <b>perpendicular distance</b> (green) shrinks, so the turning effect drops.</p>',
- ctrl:()=>sl('mF','Force',0,50,1,'N')+sl('mD','Distance',0,30,1,'cm')+sl('mT','Tilt of force',0,80,5,'°')},
-beam:{info:'<h3>Principle of moments · Lab 6</h3><p>A metre rule balances on a pivot at 50 cm. Hang loads on both sides (each disc = 1 N).</p><p><span class="step-tag">1</span> Set loads and distances.</p><p><span class="step-tag">2</span> Find a combination that <b>balances</b>.</p><p><span class="step-tag">3</span> Press <span class="step-tag">Record</span> and compare the two totals.</p><p>In equilibrium: <b>sum of anticlockwise moments = sum of clockwise moments</b>, and the pivot pushes up with a force equal to the total weight.</p>',
+mom:{info:'<h3>Moment of a force</h3><p>The <b>moment</b> is the <b>turning effect</b> of a force about a <b>pivot</b> (here the nut). Doors, spanners, see-saws and cranes all depend on it.</p><p><b>moment = force × perpendicular distance from the pivot</b><br>(N m)</p><p>Raise the <b>force</b> or the <b>distance</b> along the spanner and the moment grows.</p><p>The <b>angle</b> is measured <b>clockwise</b> from the spanner to the force. The perpendicular distance (the dark dashed line) is <b>d⊥ = d × |sin(angle)|</b>:<br>● <b>90°</b>: right angles, d⊥ = d, <b>maximum clockwise</b> moment<br>● <b>0° and 180°</b>: force along the spanner, d⊥ = 0, <b>no moment</b><br>● <b>270°</b>: right angles on the other side, <b>maximum anticlockwise</b> moment</p><p>Press <span class="step-tag">Run</span>: the spanner and nut turn together, keeping the same angle between spanner and force.</p>',
+ ctrl:()=>sl('mF','Force',0,50,1,'N')+sl('mD','Distance',0,30,1,'cm')+sl('mT','Angle',0,360,5,'°')+SEP+'<button class="btn '+(S.run?'amber':'green')+'" data-a="run">'+(S.run?'■ Stop':'▶ Run')+'</button><button class="btn" data-a="mrst">↺ Reset</button>'},
+beam:{info:'<h3>Principle of moments · Lab 6</h3><p>A metre rule balances on a pivot at 50 cm. Hang loads on both sides (each disc = 1 N).</p><p><span class="step-tag">1</span> Set the load and distance on each side. Tick <b>more weights</b> to hang a second load on each side.</p><p><span class="step-tag">2</span> Find a combination that <b>balances</b>.</p><p><span class="step-tag">3</span> Press <span class="step-tag">Record</span> and compare the two totals.</p><p>In equilibrium: <b>sum of anticlockwise moments = sum of clockwise moments</b>, and the pivot pushes up with a force equal to the total weight.</p>',
  ctrl:()=>bsl()+'<button class="btn green" data-a="rec">● Record</button><button class="btn" data-a="clr">Clear table</button>'},
 cg:{info:'<h3>Centre of gravity · Lab 7</h3><p>The <b>centre of gravity</b> is the point where all the weight seems to act.</p><p><span class="step-tag">1</span> Hang the lamina from hole A and wait until it stops swinging.</p><p><span class="step-tag">2</span> Press <span class="step-tag">Mark plumb line</span> to draw the vertical line.</p><p><span class="step-tag">3</span> Repeat from holes B and C. The lines <b>cross at the CG</b>.</p><p>Try the L-shape and the lamina with a hole: the CG can be in <b>empty space</b>!</p>',
  ctrl:()=>['irr','L','hole'].map(k=>seg('sh',k,SH[k].n,S.sh===k)).join('')+SEP+[0,1,2].map(i=>seg('pin',i,'Hole '+'ABC'[i],S.pin===i)).join('')+'<button class="btn green" data-a="mark">✎ Mark plumb line</button><button class="btn" data-a="cl">Clear lines</button>'},
@@ -308,14 +317,14 @@ function beamRows(){const A=S.mod==='apply'&&CH&&!CH.done?CH.unk:'',q=(k,t)=>A==
   if(!net)r.push(note('<b>No resultant force</b> (R = total weight) and <b>no resultant moment</b>: equilibrium.'))}
  if(S.mod==='beam')r.push(recTable());else r.push(note('Use <b>moment = F × d</b>.'));return r}
 function hudRows(){
- if(S.mod==='mom'){const F=S.mF,d=S.mD;return [['Force F',F+' N','amber'],['Distance along spanner',d+' cm','blue'],['Tilt of force',S.mT+'°','blue'],['Perpendicular distance',S.mdp.toFixed(1)+' cm','green'],[chk('F','Moment = F × d⊥'),S.mM.toFixed(2)+' N m','violet'],['Turning','clockwise',S.mM>0?'amber':'green'],note('Double the force or the perpendicular distance → <b>double the moment</b>.')]}
+ if(S.mod==='mom'){const F=S.mF,d=S.mD;return [['Force F',F+' N','amber'],['Distance along spanner',d+' cm','blue'],['Angle spanner → force',S.mT+'°','blue'],['Perpendicular distance',S.mdp.toFixed(1)+' cm','green'],[chk('F','Moment = F × d⊥'),Math.abs(S.mM).toFixed(2)+' N m','violet'],['Turning',Math.abs(S.mM)<.005?'none':S.mM>0?'clockwise':'anticlockwise',Math.abs(S.mM)<.005?'green':'amber'],['Rotated by',Math.abs(S.mphi*57.2958).toFixed(0)+'° '+(S.mphi<-.001?'clockwise':S.mphi>.001?'anticlockwise':''),'blue'],note('Double the force or the perpendicular distance → <b>double the moment</b>.')]}
  if(S.mod==='cg'){const sh=SH[S.sh],n=Object.keys(S.lines).length,e=S.est;return [['Lamina',sh.n,'blue'],['Hanging from','hole '+'ABC'[S.pin],'amber'],['Plumb lines drawn',n+' / 3','green'],['Lines cross at',e?(e[0]*5).toFixed(1)+', '+(e[1]*5).toFixed(1)+' cm':'—','green'],[chk('G','Reveal true CG'),SHOW.G?(S.G[0]*5).toFixed(1)+', '+(S.G[1]*5).toFixed(1)+' cm':'hidden','violet'],['CG lies',SHOW.G?(inMat(sh,S.G)?'in the material':'in empty space'):'?','violet'],note('The weight acts through the CG, so the lamina hangs with the CG <b>directly below</b> the pin.')]}
  if(S.mod==='stab'){const P=GL[S.so];return [['Object',P.n,'blue'],['Contents',S.fill?'full':'empty','blue'],['Base half-width',(P.r*5).toFixed(1)+' cm','green'],['CG height',(S.hg*5).toFixed(1)+' cm','amber'],['Tips over at',S.ac.toFixed(0)+'°','violet'],['Slope now',S.al+'°','blue'],['Weight line',S.top?'toppled':S.inside?'inside base':'outside base',S.top?'amber':'green'],note(S.top?'The line of action went <b>beyond the edge of the base</b>: it tipped over.':'Stable while the line of action stays <b>inside the base</b>.')]}
  return beamRows()}
 /* ---------- labels ---------- */
-const lbl=(t,v,col,dx,dy,f)=>{const p=v.clone().project(cam),x=(p.x+1)/2*lc.width,y=(1-p.y)/2*lc.height;lctx.font=f||'700 11px "Space Mono",monospace';lctx.fillStyle=col;lctx.fillText(t,x+(dx||6),y+(dy||-6))};
+const lbl=(t,v,col,dx,dy,f,st)=>{const p=v.clone().project(cam),x=(p.x+1)/2*lc.width,y=(1-p.y)/2*lc.height;lctx.font=f||'700 11px "Space Mono",monospace';lctx.fillStyle=col;if(st){lctx.lineWidth=3.5;lctx.lineJoin='round';lctx.strokeStyle=st;lctx.strokeText(t,x+(dx||6),y+(dy||-6))}lctx.fillText(t,x+(dx||6),y+(dy||-6))};
 function drawLabels(){lctx.clearRect(0,0,lc.width,lc.height);const sm='9px "Space Mono",monospace';
- if(S.mod==='mom'){for(let c=0;c<=30;c+=10)lbl(c,spn.localToWorld(V3(c*.1,-.1,.5)),'rgba(200,215,255,.7)',-6,12,sm);lbl('pivot',V3(0,0,0),'#ff8a98',-34,-16);if(aF.visible){lbl('F = '+S.mF+' N',aF.position,'#ffc857',8,-4)}lbl('d⊥',V3(S.mfoot.x/2,S.mfoot.y/2,.6),'#4dffa0',4,-6)}
+ if(S.mod==='mom'){for(let c=0;c<=30;c+=10)lbl(c,spn.localToWorld(V3(c*.1,-.06,.5)),'#2a1a08',-4,5,'700 9px "Space Mono",monospace');lbl('pivot',V3(0,0,0),'#ff8a98',-34,-16);if(aF.visible)lbl('F = '+S.mF+' N',gRot.localToWorld(aF.position.clone()),'#ffffff',8,-4,'700 12px "Space Mono",monospace','#0b2a66');lbl('d⊥',gRot.localToWorld(V3(S.mfoot.x/2,S.mfoot.y/2,.6)),'#2a1a08',4,-6)}
  else if(S.mod==='beam'||S.mod==='apply'){for(let c=-50;c<=50;c+=10)lbl(Math.abs(c),gBeam.localToWorld(V3(c*.1,.1,.3)),'rgba(60,40,10,.9)',-6,-4,sm);lbl('pivot',V3(0,-1.9,.5),'#ff8a98',-16,14);
   KEYS.forEach((k,i)=>{const w=S[k[0]],d=S[k[1]];if(!LD[i].g.visible)return;const u=unk(k[0]),ud=unk(k[1]);lbl((u?'?':w)+' N',LD[i].g.localToWorld(V3(0,-.65-(u?.4:w*.115),0)),i<2?'#5bc8ff':'#ffc857',-12,10);lbl((ud?'?':d)+' cm',gBeam.localToWorld(V3((i<2?-1:1)*d*.1,.14,0)),'#e8eef8',-16,-8,sm)})}
  else if(S.mod==='cg'){SH[S.sh].pins.forEach((p,i)=>lbl('ABC'[i],lamM.localToWorld(V3(p[0],p[1],.1)),'#ffc857',8,-8));lbl('plumb line',V3(0,-2.9,.3),'#fff',12,4);if(S.est)lbl('CG?',lamM.localToWorld(V3(S.est[0],S.est[1],.1)),'#4dffa0',10,-8);if(SHOW.G)lbl('CG',lamM.localToWorld(V3(S.G[0],S.G[1],.1)),'#ff5e72',10,14)}
@@ -339,15 +348,19 @@ $('controls').addEventListener('click',e=>{const b=e.target.closest('button');if
  else if(a==='mark'){if(S.settled){S.lines[S.pin]={p:SH[S.sh].pins[S.pin],d:[-Math.sin(S.tt),-Math.cos(S.tt)]};buildLines()}}
  else if(a==='cl'){S.lines={};buildLines()}
  else if(a==='so'){S.so=v;buildObj()}else if(a==='fill'){S.fill=+v;S.top=false;S.ph=0}else if(a==='up'){S.top=false;S.ph=0;S.tvv=0}
+ else if(a==='run')S.run=!S.run;else if(a==='mrst'){S.run=false;S.mphi=0;S.mF=20;S.mD=25;S.mT=90}
  else if(a==='next'){chNew();return}
  ctl();lastHud=''});
 $('controls').addEventListener('input',e=>{const k=e.target.dataset.s;if(!k)return;S[k]=+e.target.value;$('lbl-'+k).textContent=S[k]+' '+e.target.dataset.u;if(k==='al'){S.top&&S.al<S.ac&&0}lastHud=''});
+$('controls').addEventListener('change',e=>{if(e.target.dataset.more===undefined)return;S.more=e.target.checked;if(!S.more){S.w2=0;S.w4=0}ctl();lastHud=''});
 $('hudBody').addEventListener('change',e=>{const k=e.target.dataset.vec;if(k)SHOW[k]=e.target.checked});
-const OV={mom:[.2,.08,12.5,1.2,0],beam:[.25,.12,14.5,0,-.5],apply:[.25,.12,14.5,0,-.5],cg:[.1,.04,13.5,0,.9],stab:[.12,.08,13,0,.2]};
+const OV={mom:[.2,.08,14,0,0],beam:[.25,.12,14.5,0,-.5],apply:[.25,.12,14.5,0,-.5],cg:[.1,.04,13.5,0,.9],stab:[.12,.08,13,0,.2]};
 function setMod(id){S.mod=id;document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('on',b.dataset.mod===id));
  const q=id==='quiz';['infoPanel','rightCol','controls','hint','viewBar'].forEach(i=>$(i).style.display=q?'none':'');$('quiz').style.display=q?'flex':'none';$('chal').classList.toggle('show',id==='apply');$('view2d').style.display='none';
  gM.visible=id==='mom';gB.visible=id==='beam'||id==='apply';gC.visible=id==='cg';gS.visible=id==='stab';
+ if(id==='mom'){S.run=false;S.mphi=0;S.mF=20;S.mD=25;S.mT=90}
  if(q){qzStart();lctx.clearRect(0,0,lc.width,lc.height);return}
+ if(id==='beam')S.more=false;
  if(id==='beam')Object.assign(S,{w1:4,d1:20,w2:0,d2:10,w3:2,d3:30,w4:0,d4:10,ba:0,bv:0});
  if(id==='cg')buildLam();if(id==='stab'){S.al=0;buildObj()}
  $('info').innerHTML=M[id].info;ctl();if(id==='apply')chNew();
